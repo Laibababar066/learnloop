@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import crypto from 'crypto';
 
 /**
  * LearnLoop Web Security Middleware
@@ -9,7 +8,19 @@ import crypto from 'crypto';
  */
 
 function generateNonce(): string {
-  return crypto.randomBytes(16).toString('base64');
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]!);
+  }
+  return btoa(binary);
 }
 
 export function middleware(request: NextRequest) {
@@ -19,25 +30,22 @@ export function middleware(request: NextRequest) {
   // Build CSP directive
   const cspDirectives = [
     `default-src 'self'`,
-    // Allow Next.js inline scripts with nonce, plus unsafe-eval in dev for HMR
     isDev
-      ? `script-src 'self' 'nonce-${nonce}' 'unsafe-eval'`
+      ? `script-src 'self' 'nonce-${nonce}' 'unsafe-eval' 'unsafe-inline'`
       : `script-src 'self' 'nonce-${nonce}'`,
     `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`,
     `font-src 'self' https://fonts.gstatic.com`,
     `img-src 'self' data: blob:`,
-    `connect-src 'self' ${isDev ? 'ws://localhost:3000 wss://localhost:3000' : ''}`.trim(),
+    `connect-src 'self' ${isDev ? 'ws://localhost:3000 wss://localhost:3000 http://localhost:3000' : ''}`.trim(),
     `frame-ancestors 'none'`,
     `form-action 'self'`,
     `base-uri 'self'`,
     `object-src 'none'`,
-    `upgrade-insecure-requests`,
   ]
     .filter(Boolean)
     .join('; ');
 
   const requestHeaders = new Headers(request.headers);
-  // Pass nonce to page components via header
   requestHeaders.set('x-nonce', nonce);
 
   const response = NextResponse.next({
@@ -57,7 +65,7 @@ export function middleware(request: NextRequest) {
   );
   response.headers.set('X-DNS-Prefetch-Control', 'off');
 
-  // HSTS — only send in production (browsers cache this)
+  // HSTS — only send in production
   if (!isDev) {
     response.headers.set(
       'Strict-Transport-Security',
@@ -69,6 +77,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  // Run on all routes except static files and Next internals
   matcher: ['/((?!_next/static|_next/image|favicon.ico).*)'],
 };

@@ -1,9 +1,10 @@
+'use client';
+
 import { notFound } from 'next/navigation';
 import {
   Button,
   Input,
   Textarea,
-  SearchInput as _Search,
   SegmentedTabs,
   Chip,
   Avatar,
@@ -20,12 +21,6 @@ import {
   HighlightWord,
   EmptyState,
 } from '@/components/ui';
-import type { Metadata } from 'next';
-
-export const metadata: Metadata = {
-  title: 'Design System — LearnLoop (dev only)',
-  robots: 'noindex,nofollow',
-};
 
 export default function DesignPage() {
   // Guard: dev only
