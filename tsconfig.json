@@ -4,7 +4,8 @@
     "baseUrl": ".",
     "paths": {
       "@learnloop/core": ["./packages/core/src/index.ts"],
-      "@learnloop/core/*": ["./packages/core/src/*"]
+      "@learnloop/core/*": ["./packages/core/src/*"],
+      "@/*": ["./apps/web/src/*"]
     }
   },
   "include": [

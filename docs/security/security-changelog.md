@@ -39,3 +39,22 @@
 - **Before / After**:
   - *Before*: No security linting or dependency auditing script.
   - *After*: Single command `pnpm audit` runs dependency and AST security checks.
+
+---
+
+## Chunk 2: Design System & Landing Page (Content Security & Security Headers)
+
+### 1. HTTP Security Headers & Clickjacking Protection (SR-12)
+- **What was hardened**: Implemented Next.js edge middleware (`apps/web/src/middleware.ts`) enforcing `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `X-DNS-Prefetch-Control: off`, and HSTS headers.
+- **Why**: Prevents clickjacking, MIME-sniffing exploits, domain prefetching tracking, and HTTP protocol downgrade.
+- **Before / After**:
+  - *Before*: Unprotected raw HTTP responses.
+  - *After*: Every HTTP response emitted by the web app includes standard security headers. Tested via `tests/security/headers.test.ts`.
+
+### 2. Strict Content Security Policy with Per-Request Nonces (SR-10)
+- **What was hardened**: Configured per-request base64 cryptographic nonces injected into Content-Security-Policy `script-src` header and passed to components via request context header `x-nonce`. Restricted `frame-ancestors` to `'none'`, `object-src` to `'none'`, and `base-uri` to `'self'`.
+- **Why**: Mitigates Cross-Site Scripting (XSS) attacks by rejecting execution of unauthorized inline scripts.
+- **Before / After**:
+  - *Before*: No Content-Security-Policy header.
+  - *After*: Strict nonce-based CSP active on all web routes. Verified by automated tests.
+

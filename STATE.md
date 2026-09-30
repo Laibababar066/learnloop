@@ -1,22 +1,24 @@
 # STATE.md (handoff log, update at every stop)
 
 ## Current status
-- Last completed chunk: Chunk 1 (Foundation)
+- Last completed chunk: Chunk 2 (Design system + landing)
 - In progress: nothing
-- Exact next step: Chunk 2 (Design system + landing)
+- Exact next step: Chunk 3 (Auth + sessions)
 
 ## Decisions made
 - Scaffolding: Monorepo established using pnpm workspaces with `apps/web` (port 3000), `apps/admin` (port 3001), and `packages/core`.
 - Strict TypeScript, ESLint 9 with `eslint-plugin-security`, Prettier, Tailwind CSS, Vitest, and Playwright configured.
-- Relational Schema: Full MVP entities modeled in PostgreSQL + Prisma with constraints, enums, compound unique indexes, and audit hash fields. Money is strictly modeled as integer PKR minor units.
-- Production Security Guard: Zod environment validator (`packages/core/src/config/env.ts`) actively blocks booting in production if weak/default placeholder secrets are detected (SR-29).
-- Idempotent Seed: Seed script populates 8 Pakistani universities (FAST-NUCES, NUST, GIKI, COMSATS, LUMS, UET, IBA, ITU), programs, 25 real courses with aliases, 12 demo students, 20 resources with files, 6 tutors with availability schedules, 8 help requests, and initial genesis audit log.
-- Documentation deliverables created: `/docs/architecture.md`, `/docs/information-architecture.md`, `/docs/security/threat-model.md` v1, `/docs/security/abuse-cases.md` v1, `/docs/security/requirements-traceability.md`, `/docs/security/security-changelog.md`.
-- Endpoints: Minimal `/healthz` endpoints and responsive campus notebook styled pages created for both `apps/web` and `apps/admin`.
+- Relational Schema: Full MVP entities modeled in PostgreSQL + Prisma with constraints, enums, compound unique indexes, and audit hash fields. Money strictly integer PKR minor units.
+- Design System Tokens: Canonical palette (`--paper`, `--paper-2`, `--ink`, `--muted`, `--line`, `--accent`, `--accent-wash`, `--danger`), fluid type clamp scale, 4px spacing scale, 8px max radius, 2px press shadow, and self-hosted Fraunces & Instrument Sans via `next/font/google`.
+- UI Component Library (`apps/web/src/components/ui`): `Button`, `Input`, `Textarea`, `Select`, `SearchInput`, `SegmentedTabs`, `Chip`, `Avatar`, `UniversityBadge`, `VerifiedStamp`, `Rating`, `ResourceRow`, `TutorRow`, `HelpRequestRow`, `Skeleton`, `Modal`, `BottomSheet`, `Toast`, `LoopLine`, `StepLoop`, `HighlightWord`, `PencilLink`, `EmptyState`, `ErrorState`.
+- The Loop SVG System: Wobbly hand-drawn SVG `LoopLine` with `stroke-dasharray` animated paths (connector, progress, doodle) and 6 empty state drawings with human captions.
+- Living Style Guide (`/design`): Living dev-only page exhibiting all tokens, components across every state (default, hover, active, disabled, loading, error) and 6 UX lifecycle states.
+- Landing Page (`/`): Notebook-style responsive hero, interactive university loop diagram (FAST, NUST, GIKI, COMSATS, LUMS, UET), asymmetric "What can you do?" list with inline SVG doodles, 4-step "How it works" flow, and trust section with `VerifiedStamp`.
+- Security (SR-10, SR-12): Next.js edge middleware (`apps/web/src/middleware.ts`) enforcing strict security headers (nosniff, DENY frame-ancestors, strict-origin-when-cross-origin, permissions-policy) and CSP with per-request nonces. Automated tests in `tests/security/headers.test.ts`.
 
 ## Chunk checklist
 - [x] 1 Foundation
-- [ ] 2 Design system + landing
+- [x] 2 Design system + landing
 - [ ] 3 Auth + sessions
 - [ ] 4 Onboarding, profile, RBAC + policy layer
 - [ ] 5 Home, Explore, search, resource detail

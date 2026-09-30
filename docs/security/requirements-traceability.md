@@ -13,9 +13,9 @@ This matrix maps every security requirement (SR-01 to SR-32) to its target threa
 | **SR-07** | Unauthorized role escalation | `packages/core/src/policies/rbac.ts` | `packages/core/src/policies/rbac.test.ts` | Planned |
 | **SR-08** | Insecure Direct Object References (IDOR) | `packages/core/src/policies/index.ts` | `packages/core/src/policies/policies.test.ts` | Planned |
 | **SR-09** | Malformed input & prototype pollution | `packages/core/src/validation/` | `packages/core/src/validation/validation.test.ts` | Planned |
-| **SR-10** | Cross-Site Scripting (XSS) | `apps/web/src/middleware.ts` | `tests/security/xss-csp.test.ts` | Planned |
+| **SR-10** | Cross-Site Scripting (XSS) | `apps/web/src/middleware.ts` | `tests/security/headers.test.ts` | **Verified** |
 | **SR-11** | SQL Injection | `packages/core/src/db/client.ts` | `packages/core/src/db/db-security.test.ts` | Planned |
-| **SR-12** | Clickjacking, MIME sniffing, protocol downgrade | `apps/web/src/middleware.ts` | `tests/security/headers.test.ts` | Planned |
+| **SR-12** | Clickjacking, MIME sniffing, protocol downgrade | `apps/web/src/middleware.ts` | `tests/security/headers.test.ts` | **Verified** |
 | **SR-13** | Malicious file upload & RCE | `packages/core/src/storage/validator.ts` | `packages/core/src/storage/validator.test.ts` | Planned |
 | **SR-14** | Direct URL file harvesting | `packages/core/src/storage/adapter.ts` | `packages/core/src/storage/adapter.test.ts` | Planned |
 | **SR-15** | Delivery of unscanned infected files | `packages/core/src/storage/scanner.ts` | `packages/core/src/storage/scanner.test.ts` | Planned |
@@ -32,7 +32,7 @@ This matrix maps every security requirement (SR-01 to SR-32) to its target threa
 | **SR-26** | Student privacy violation & GDPR breach | `packages/core/src/privacy/privacy.ts` | `packages/core/src/privacy/privacy.test.ts` | Planned |
 | **SR-27** | Audit tampering & repudiation | `packages/core/src/audit/chain.ts` | `packages/core/src/audit/chain.test.ts` | Planned |
 | **SR-28** | Admin console compromise | `apps/admin/src/middleware.ts` | `apps/admin/src/auth.test.ts` | Planned |
-| **SR-29** | Secret leakage & informative error traces | `packages/core/src/config/env.ts` | `packages/core/src/config/env.test.ts` | Planned |
+| **SR-29** | Secret leakage & informative error traces | `packages/core/src/config/env.ts` | `packages/core/src/config/env.test.ts` | **Verified** |
 | **SR-30** | Vulnerable dependencies & insecure patterns | `scripts/audit.mjs` | `scripts/audit.mjs` | Planned |
 | **SR-31** | Account enumeration via timing/messages | `packages/core/src/auth/enumeration.ts` | `packages/core/src/auth/enumeration.test.ts` | Planned |
 | **SR-32** | Fake student accounts & degree mill fraud | `packages/core/src/auth/student-verify.ts` | `packages/core/src/auth/student-verify.test.ts` | Planned |

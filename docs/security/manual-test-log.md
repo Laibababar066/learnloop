@@ -24,3 +24,20 @@
 - **Expected Result**: Distinct origins for web client and admin moderation console.
 - **Observed Result**: Web operates on `http://localhost:3000`; Admin operates on `http://localhost:3001`.
 - **Result**: PASS.
+
+---
+
+## Chunk 2: Design System & Security Headers
+
+### Test 1: Clickjacking & Frame Ancestor Defense (SR-12)
+- **Method**: Inspected middleware response headers for `X-Frame-Options` and `Content-Security-Policy`.
+- **Expected Result**: `X-Frame-Options: DENY` and `frame-ancestors 'none'` present on all routes.
+- **Observed Result**: Response headers verified by `tests/security/headers.test.ts`.
+- **Result**: PASS.
+
+### Test 2: Nonce-Based Content Security Policy (SR-10)
+- **Method**: Evaluated `Content-Security-Policy` header emitted by `apps/web/src/middleware.ts`.
+- **Expected Result**: Header contains `script-src 'self' 'nonce-<base64>'` and blocks unauthorized inline scripts.
+- **Observed Result**: Base64 nonces correctly generated per request and asserted in automated Vitest suite.
+- **Result**: PASS.
+

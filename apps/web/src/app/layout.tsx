@@ -6,33 +6,43 @@ const fraunces = Fraunces({
   subsets: ['latin'],
   variable: '--font-fraunces',
   display: 'swap',
+  axes: ['SOFT', 'WONK'],
 });
 
-const instrument = Instrument_Sans({
+const instrumentSans = Instrument_Sans({
   subsets: ['latin'],
   variable: '--font-instrument',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'LearnLoop · Verified University Study Network',
-  description: 'A trusted, cross-university layer for Pakistani students: verified notes, safe tutoring, and peer help.',
+  title: 'LearnLoop · Student Study Network across Pakistan',
+  description:
+    'Verified students, searchable notes, peer tutoring and help requests across FAST, NUST, GIKI, COMSATS, LUMS and more. Find the resource you need tonight.',
+  metadataBase: new URL(process.env.APP_ORIGIN ?? 'http://localhost:3000'),
+  openGraph: {
+    type: 'website',
+    title: 'LearnLoop · Student Study Network',
+    description:
+      'Verified notes, peer tutoring and academic help across Pakistani universities.',
+    siteName: 'LearnLoop',
+  },
 };
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
+  themeColor: '#FAF7F2',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${instrument.variable}`}>
-      <body className="min-h-screen bg-paper text-ink flex flex-col font-sans selection:bg-accent-wash selection:text-ink">
+    <html
+      lang="en"
+      className={`${fraunces.variable} ${instrumentSans.variable}`}
+    >
+      <body className="bg-paper text-ink font-sans">
         {children}
       </body>
     </html>
