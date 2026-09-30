@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: learnloop-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: learnloop
+      POSTGRES_PASSWORD: learnloop_dev_pass
+      POSTGRES_DB: learnloop
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learnloop -d learnloop"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: learnloop-mailhog
+    restart: unless-stopped
+    ports:
+      - "1025:1025" # SMTP server
+      - "8025:8025" # Web UI
+    logging:
+      driver: "none"
+
+volumes:
+  pgdata:
+    driver: local

@@ -1,0 +1,633 @@
+// LearnLoop Core Database Schema
+// PostgreSQL + Prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------------------------------------------
+// Enums
+// ----------------------------------------------------
+
+enum Role {
+  STUDENT
+  MODERATOR
+  ADMIN
+}
+
+enum UserMode {
+  LEARNING
+  TEACHING
+}
+
+enum VerificationStatus {
+  UNVERIFIED
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum OtpPurpose {
+  SIGNUP
+  PASSWORD_RESET
+  STUDENT_VERIFICATION
+}
+
+enum ResourceStatus {
+  DRAFT
+  PENDING_SCAN
+  PENDING_REVIEW
+  PUBLISHED
+  REJECTED
+  QUARANTINED
+}
+
+enum ScanStatus {
+  QUARANTINED
+  CLEAN
+  INFECTED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+enum TransactionType {
+  RESOURCE_PURCHASE
+  TUTOR_SESSION
+  REFUND
+  PAYOUT
+}
+
+enum TransactionStatus {
+  PENDING
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  REVERSED
+}
+
+enum LedgerDirection {
+  DEBIT
+  CREDIT
+}
+
+enum HelpRequestStatus {
+  OPEN
+  HAS_RESPONSES
+  ACCEPTED
+  COMPLETED
+  CLOSED
+}
+
+enum BookingStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COMPLETED
+  CANCELLED
+}
+
+enum ReviewInteractionType {
+  RESOURCE_PURCHASE
+  TUTOR_SESSION
+  HELP_REQUEST
+}
+
+enum ReportTargetType {
+  USER
+  RESOURCE
+  MESSAGE
+  REVIEW
+}
+
+enum ReportStatus {
+  PENDING
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+// ----------------------------------------------------
+// Models: Identity & Access Management
+// ----------------------------------------------------
+
+model User {
+  id                 String             @id @default(cuid())
+  email              String             @unique
+  passwordHash       String
+  fullName           String
+  role               Role               @default(STUDENT)
+  mode               UserMode           @default(LEARNING)
+  universityId       String?
+  university         University?        @relation(fields: [universityId], references: [id])
+  programId          String?
+  program            Program?           @relation(fields: [programId], references: [id])
+  semester           Int?
+  verificationStatus VerificationStatus @default(UNVERIFIED)
+  studentIdCardKey   String?
+  failedLogins       Int                @default(0)
+  lockedUntil        DateTime?
+  totpSecret         String?
+  deletedAt          DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  // Relations
+  sessions                   Session[]
+  passwordResets             PasswordReset[]
+  studentVerifications       StudentVerificationRequest[]
+  resources                  Resource[]
+  savedResources             SavedResource[]
+  ordersAsBuyer              Order[]                      @relation("BuyerOrders")
+  ordersAsSeller             Order[]                      @relation("SellerOrders")
+  helpRequests               HelpRequest[]
+  helpResponses              HelpResponse[]
+  tutorProfile               TutorProfile?
+  sessionBookingsAsStudent   SessionBooking[]             @relation("StudentBookings")
+  sessionBookingsAsTutor     SessionBooking[]             @relation("TutorBookings")
+  messagesSent               Message[]
+  conversationParticipants   ConversationParticipant[]
+  blocksInitiated            Block[]                      @relation("Blocker")
+  blocksReceived             Block[]                      @relation("Blocked")
+  reviewsWritten             Review[]                     @relation("AuthoredReviews")
+  reviewsReceived            Review[]                     @relation("TargetedReviews")
+  reportsFiled               Report[]                     @relation("Reporter")
+  auditLogs                  AuditLog[]
+
+  @@index([role])
+  @@index([universityId])
+  @@index([verificationStatus])
+  @@index([email])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String   @unique
+  userAgent    String?
+  ipAddress    String?
+  expiresAt    DateTime
+  lastActiveAt DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([tokenHash])
+  @@index([expiresAt])
+}
+
+model EmailOtp {
+  id          String     @id @default(cuid())
+  email       String
+  otpHash     String
+  purpose     OtpPurpose
+  attempts    Int        @default(0)
+  maxAttempts Int        @default(5)
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([email, purpose])
+}
+
+model PasswordReset {
+  id         String    @id @default(cuid())
+  userId     String
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
+model StudentVerificationRequest {
+  id                String             @id @default(cuid())
+  userId            String
+  user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  universityEmail   String
+  idCardStorageKey  String?
+  status            VerificationStatus @default(PENDING)
+  rejectionReason   String?
+  reviewedByUserId  String?
+  reviewedAt        DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+// ----------------------------------------------------
+// Models: Academic Structure
+// ----------------------------------------------------
+
+model University {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  shortName String
+  domain    String    @unique
+  aliases   String[]
+  programs  Program[]
+  courses   Course[]
+  users     User[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([shortName])
+  @@index([domain])
+}
+
+model Program {
+  id           String     @id @default(cuid())
+  universityId String
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  name         String
+  code         String
+  users        User[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([universityId, code])
+  @@index([universityId])
+}
+
+model Course {
+  id              String           @id @default(cuid())
+  universityId    String
+  university      University       @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  code            String
+  name            String
+  aliases         String[]
+  resources       Resource[]
+  helpRequests    HelpRequest[]
+  tutorSubjects   TutorSubject[]
+  sessionBookings SessionBooking[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([universityId, code])
+  @@index([universityId])
+  @@index([name])
+}
+
+// ----------------------------------------------------
+// Models: Resources & Safe File Sharing
+// ----------------------------------------------------
+
+model Resource {
+  id              String         @id @default(cuid())
+  ownerId         String
+  owner           User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  courseId        String
+  course          Course         @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  title           String
+  description     String
+  topic           String
+  semester        Int?
+  priceMinor      Int            @default(0) // Integer PKR minor units
+  status          ResourceStatus @default(DRAFT)
+  rejectionReason String?
+  files           ResourceFile[]
+  savedBy         SavedResource[]
+  orders          Order[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([ownerId])
+  @@index([courseId])
+  @@index([status])
+  @@index([topic])
+  @@index([priceMinor])
+}
+
+model ResourceFile {
+  id          String     @id @default(cuid())
+  resourceId  String
+  resource    Resource   @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  filename    String
+  storageKey  String     @unique
+  mime        String
+  sizeBytes   Int
+  sha256      String
+  scanStatus  ScanStatus @default(QUARANTINED)
+  scanResult  String?
+  previewKey  String?
+  createdAt   DateTime   @default(now())
+
+  @@index([resourceId])
+  @@index([storageKey])
+  @@index([scanStatus])
+}
+
+model SavedResource {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resourceId String
+  resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, resourceId])
+  @@index([userId])
+  @@index([resourceId])
+}
+
+// ----------------------------------------------------
+// Models: Commerce, Transactions & Append-Only Ledger
+// ----------------------------------------------------
+
+model Order {
+  id               String          @id @default(cuid())
+  buyerId          String
+  buyer            User            @relation("BuyerOrders", fields: [buyerId], references: [id])
+  sellerId         String
+  seller           User            @relation("SellerOrders", fields: [sellerId], references: [id])
+  resourceId       String?
+  resource         Resource?       @relation(fields: [resourceId], references: [id])
+  sessionBookingId String?
+  sessionBooking   SessionBooking? @relation(fields: [sessionBookingId], references: [id])
+  amountMinor      Int
+  status           OrderStatus     @default(PENDING)
+  transactions     Transaction[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+}
+
+model Transaction {
+  id             String            @id @default(cuid())
+  orderId        String
+  order          Order             @relation(fields: [orderId], references: [id])
+  idempotencyKey String            @unique
+  amountMinor    Int
+  type           TransactionType
+  status         TransactionStatus @default(PENDING)
+  gatewayRef     String?
+  failureReason  String?
+  ledgerEntries  LedgerEntry[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([orderId])
+  @@index([idempotencyKey])
+  @@index([status])
+}
+
+model LedgerEntry {
+  id                String          @id @default(cuid())
+  transactionId     String
+  transaction       Transaction     @relation(fields: [transactionId], references: [id])
+  accountId         String          // e.g. "USER:id", "SYSTEM:ESCROW", "SYSTEM:REVENUE"
+  direction         LedgerDirection
+  amountMinor       Int
+  balanceAfterMinor Int
+  note              String?
+  createdAt         DateTime        @default(now())
+
+  @@index([transactionId])
+  @@index([accountId])
+  @@index([createdAt])
+}
+
+// ----------------------------------------------------
+// Models: Peer Help Requests & Messaging
+// ----------------------------------------------------
+
+model HelpRequest {
+  id           String            @id @default(cuid())
+  requesterId  String
+  requester    User              @relation(fields: [requesterId], references: [id], onDelete: Cascade)
+  courseId     String
+  course       Course            @relation(fields: [courseId], references: [id], onDelete: Restrict)
+  title        String
+  details      String
+  status       HelpRequestStatus @default(OPEN)
+  responses    HelpResponse[]
+  conversation Conversation?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  @@index([requesterId])
+  @@index([courseId])
+  @@index([status])
+}
+
+model HelpResponse {
+  id            String      @id @default(cuid())
+  helpRequestId String
+  helpRequest   HelpRequest @relation(fields: [helpRequestId], references: [id], onDelete: Cascade)
+  helperId      String
+  helper        User        @relation(fields: [helperId], references: [id], onDelete: Cascade)
+  message       String
+  isAccepted    Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([helpRequestId])
+  @@index([helperId])
+}
+
+model Conversation {
+  id               String                    @id @default(cuid())
+  helpRequestId    String?                   @unique
+  helpRequest      HelpRequest?              @relation(fields: [helpRequestId], references: [id])
+  sessionBookingId String?                   @unique
+  sessionBooking   SessionBooking?           @relation(fields: [sessionBookingId], references: [id])
+  participants     ConversationParticipant[]
+  messages         Message[]
+  createdAt        DateTime                  @default(now())
+  updatedAt        DateTime                  @updatedAt
+}
+
+model ConversationParticipant {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime?
+  joinedAt       DateTime     @default(now())
+
+  @@unique([conversationId, userId])
+  @@index([conversationId])
+  @@index([userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  content        String
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId])
+  @@index([senderId])
+  @@index([createdAt])
+}
+
+model Block {
+  id        String   @id @default(cuid())
+  blockerId String
+  blocker   User     @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String
+  blocked   User     @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+}
+
+// ----------------------------------------------------
+// Models: Tutoring & Session Booking
+// ----------------------------------------------------
+
+model TutorProfile {
+  id              String         @id @default(cuid())
+  userId          String         @unique
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline        String
+  bio             String
+  hourlyRateMinor Int            // PKR minor units
+  isAvailable     Boolean        @default(true)
+  isVerifiedTutor Boolean        @default(false)
+  subjects        TutorSubject[]
+  availabilities  Availability[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  @@index([isAvailable])
+  @@index([hourlyRateMinor])
+}
+
+model TutorSubject {
+  id             String       @id @default(cuid())
+  tutorProfileId String
+  tutorProfile   TutorProfile @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+  courseId       String
+  course         Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([tutorProfileId, courseId])
+  @@index([tutorProfileId])
+  @@index([courseId])
+}
+
+model Availability {
+  id             String       @id @default(cuid())
+  tutorProfileId String
+  tutorProfile   TutorProfile @relation(fields: [tutorProfileId], references: [id], onDelete: Cascade)
+  dayOfWeek      Int          // 0 = Sunday, 1 = Monday, ..., 6 = Saturday
+  startTime      String       // "09:00"
+  endTime        String       // "17:00"
+
+  @@unique([tutorProfileId, dayOfWeek, startTime, endTime])
+  @@index([tutorProfileId])
+}
+
+model SessionBooking {
+  id              String        @id @default(cuid())
+  studentId       String
+  student         User          @relation("StudentBookings", fields: [studentId], references: [id])
+  tutorId         String
+  tutor           User          @relation("TutorBookings", fields: [tutorId], references: [id])
+  courseId        String
+  course          Course        @relation(fields: [courseId], references: [id])
+  scheduledAt     DateTime
+  durationMinutes Int           @default(60)
+  amountMinor     Int
+  status          BookingStatus @default(PENDING)
+  conversation    Conversation?
+  orders          Order[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([studentId])
+  @@index([tutorId])
+  @@index([status])
+  @@index([scheduledAt])
+}
+
+// ----------------------------------------------------
+// Models: Trust & Safety (Reviews, Reports, Tamper-Evident Audit)
+// ----------------------------------------------------
+
+model Review {
+  id              String                @id @default(cuid())
+  interactionType ReviewInteractionType
+  interactionId   String
+  authorId        String
+  author          User                  @relation("AuthoredReviews", fields: [authorId], references: [id])
+  targetId        String
+  target          User                  @relation("TargetedReviews", fields: [targetId], references: [id])
+  rating          Int                   // 1 to 5
+  comment         String
+  isFlagged       Boolean               @default(false)
+  flagReason      String?
+  createdAt       DateTime              @default(now())
+
+  // Exactly one review per interaction per direction
+  @@unique([interactionType, interactionId, authorId])
+  @@index([authorId])
+  @@index([targetId])
+  @@index([rating])
+  @@index([isFlagged])
+}
+
+model Report {
+  id              String           @id @default(cuid())
+  reporterId      String
+  reporter        User             @relation("Reporter", fields: [reporterId], references: [id])
+  targetType      ReportTargetType
+  targetId        String
+  reason          String
+  details         String?
+  status          ReportStatus     @default(PENDING)
+  resolvedById    String?
+  resolutionNotes String?
+  resolvedAt      DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([reporterId])
+  @@index([targetType, targetId])
+  @@index([status])
+}
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  sequenceNumber Int      @default(autoincrement())
+  userId         String?
+  user           User?    @relation(fields: [userId], references: [id])
+  action         String
+  targetType     String?
+  targetId       String?
+  metadata       Json?
+  ipAddress      String?
+  userAgent      String?
+  prevHash       String   // Cryptographic hash of previous audit log row
+  hash           String   // SHA-256(sequenceNumber + prevHash + action + targetId + userId + createdAt + metadata)
+  createdAt      DateTime @default(now())
+
+  @@index([sequenceNumber])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+}

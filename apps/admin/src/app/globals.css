@@ -1,0 +1,45 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --paper: #FAF7F2;
+  --paper-2: #F3EEE4;
+  --ink: #16140F;
+  --muted: #6B655A;
+  --line: #E6E0D5;
+  --accent: #FF6B35;
+  --accent-wash: #FFE3D6;
+  --danger: #C2372B;
+
+  --font-fraunces: 'Fraunces', serif;
+  --font-instrument: 'Instrument Sans', sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-instrument);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-fraunces);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+.btn-press {
+  box-shadow: 2px 2px 0 var(--ink);
+  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+}
+
+.btn-press:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 var(--ink);
+}
