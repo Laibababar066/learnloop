@@ -7,7 +7,7 @@
 - Completion is not established for Chunks 3-6: there are no auth-control tests, upload or moderation endpoints/UI, or corresponding chunk commits/tags; the security evidence records Chunk 5 but omits Chunks 3-4.
 - Required source `docs/prompt-pack.md` is absent from the workspace and Git history, so the acceptance criteria for Chunks 5-11 cannot currently be checked.
 - Baseline on 2026-10-15: `pnpm install` passed; `pnpm lint` passed with 9 warnings; `pnpm typecheck` passed; `pnpm test` passed (7 files, 41 tests).
-- Exact next step: obtain/restore `docs/prompt-pack.md`; then inspect and complete Chunk 3 first, adding attack-focused tests and evidence before proceeding in order. Do not treat existing staged files as completed work without those checks.
+- Exact next step: obtain/restore `docs/prompt-pack.md`; then verify and finish Chunk 5 against its acceptance criteria before proceeding through Chunks 6-11 in order. Do not treat existing staged files as completed work without those checks.
 - Database-backed integration and end-to-end behavior remain unverified; Docker/Postgres is not running on this machine.
 
 ## Decisions made
