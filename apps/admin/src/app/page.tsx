@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { ArrowRight, FileText, LockKeyhole, LogOut } from 'lucide-react';
+import { AlertTriangle, ArrowRight, FileText, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
 
 interface AdminUser {
   id: string;
@@ -119,7 +119,22 @@ export default function AdminDashboardPage() {
             </span>
             <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
           </a>
-          <p className="text-xs text-muted">Student verification and report queues are not connected yet.</p>
+          <a href="/verifications" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+            <ShieldCheck className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block text-base font-semibold text-ink group-hover:text-accent">Student verification</span>
+              <span className="block text-sm text-muted mt-1">Review manual university identity requests.</span>
+            </span>
+            <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
+          </a>
+          <a href="/reports" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+            <AlertTriangle className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block text-base font-semibold text-ink group-hover:text-accent">Reports queue</span>
+              <span className="block text-sm text-muted mt-1">Review and resolve content or account reports.</span>
+            </span>
+            <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
+          </a>
         </main>
       ) : (
         <main className="max-w-md space-y-6">

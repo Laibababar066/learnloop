@@ -155,7 +155,7 @@ export default function ResourceDetailPage({ params }: { params: Promise<{ id: s
     if (!data) return;
 
     if (data.resource.priceMinor > 0) {
-      alert('Paid resource checkout will be available in the payments update.');
+      router.push(`/checkout?resourceId=${encodeURIComponent(id)}`);
       return;
     }
 
@@ -362,8 +362,7 @@ export default function ResourceDetailPage({ params }: { params: Promise<{ id: s
                 type="button"
                 onClick={() => {
                   setMoreMenuOpen(false);
-                  setReportNotice('Report submitted for moderator review.');
-                  setTimeout(() => setReportNotice(null), 4000);
+                  router.push(`/report?targetType=RESOURCE&targetId=${encodeURIComponent(id)}`);
                 }}
                 className="w-full text-left px-3 py-2 text-xs font-semibold text-danger hover:bg-paper-2 rounded flex items-center gap-2"
               >

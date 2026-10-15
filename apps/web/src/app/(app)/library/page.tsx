@@ -67,6 +67,11 @@ export default function LibraryPage() {
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'saved' || tab === 'purchased' || tab === 'shared') setActiveTab(tab);
+  }, []);
+
+  useEffect(() => {
     if (isAuthLoading) return;
     if (!user) {
       setIsLoading(false);

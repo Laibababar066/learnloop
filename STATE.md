@@ -2,15 +2,16 @@
 
 ## Current status
 
-- Last implementation slice completed: Chunk 6 (Secure upload, moderation and My Library); lint, typecheck, all 64 tests, and the audit artifact were produced for this slice.
+- Latest milestone: student and admin frontend surfaces are implemented and production-build clean. Student screens cover auth/OTP/reset, onboarding/profile/privacy, Explore, Help lifecycle, private Messages, resource library/upload, tutor offers/bookings/sessions/reviews, sandbox checkout/history and reporting. Admin screens cover TOTP sign-in, resource review, reports and student verification.
+- Last security-evidence slice completed: Chunk 6 (Secure upload, moderation and My Library).
 - Handoff reality: a large staged changeset contains partial implementation artifacts for Chunks 3-6, including auth services/routes, policy/search, home/explore/resource detail, and a pipeline module. These staged changes are pre-existing and must be preserved.
-- Student authentication APIs are present but login/signup/verification pages are missing; profile/onboarding and the help, messaging, tutor, transaction, reporting, and privacy workflows are still incomplete.
-- Upload/review implementation exists. Live ClamAV and PostgreSQL integration are unverified; files remain quarantined if scanning is disabled or unavailable. Signed-download route rechecks are implemented but lack route-level tests.
+- Frontend smoke checks passed for login/signup/help/profile at 360px with no horizontal overflow. Production builds passed for web (53 routes, maximum first-load JS 116 KB) and admin (15 routes, maximum 106 KB).
+- API routes cover the primary student workflows, but database-backed integration, real signup/OTP, help/chat, bookings/reviews, payment/ledger and moderation actions are not verified end to end because PostgreSQL/MailHog are unavailable.
+- Live ClamAV is not running. Uploads remain quarantined when scanning is disabled or unavailable.
 - Required source `docs/prompt-pack.md` is absent from the workspace and Git history, so the acceptance criteria for Chunks 5-11 cannot currently be checked.
 - Assumption for continuation: until the prompt pack is restored, use the chunk names in this state file and the requirements in `AGENTS.md` as the acceptance scope; do not add unlisted product scope.
-- Latest checks: `pnpm lint` passed with 8 pre-existing warnings; `pnpm typecheck` passed; `pnpm test` passed (16 files, 64 tests); `pnpm run audit` generated `docs/security/tool-output/audit-2026-10-15T12-21-04-395Z.txt` and reported dependency advisories.
-- Exact next step: complete Chunk 3 student login, signup, OTP and password-reset screens, then Chunk 4 onboarding/profile and RBAC UX before moving to help and messaging.
-- Database-backed integration and end-to-end behavior remain unverified; Docker/Postgres is not running on this machine.
+- Latest checks: `pnpm lint` passed with 8 existing warnings; `pnpm typecheck` passed; `pnpm test` passed (16 files, 64 tests); web and admin production builds passed. Build-only secrets were ephemeral environment values.
+- Exact next step: start PostgreSQL/MailHog with `pnpm setup`, seed the database, then run browser-based signup/OTP/onboarding and exercise help/chat, tutor booking/review, checkout, reporting and moderation against the live database; add route-level attack/integration tests before marking Chunks 3-11 complete.
 
 ## Decisions made
 
@@ -36,22 +37,23 @@
 
 - [x] 1 Foundation
 - [x] 2 Design system + landing
-- [ ] 3 Auth + sessions (API/core code present; student UI incomplete)
-- [ ] 4 Onboarding, profile, RBAC + policy layer (partial policy/profile code present; completion evidence absent)
+- [ ] 3 Auth + sessions (student screens and APIs present; database/browser security integration unverified)
+- [ ] 4 Onboarding, profile, RBAC + policy layer (screens and profile API present; verification document upload/review integration unverified)
 - [x] 5 Home, Explore, search, resource detail (completed under the recorded acceptance assumption)
 - [x] 6 Secure upload pipeline, review queue, My Library (upload, private storage, moderation and scan-gated publication implemented; live scanner/database integration unverified)
-- [ ] 7 Help requests + messaging
-- [ ] 8 Tutors, Offer a Skill, sessions, reviews
-- [ ] 9 Transactions + ledger
-- [ ] 10 Reporting + admin console
+- [ ] 7 Help requests + messaging (screens/routes present; DB integration and attack tests remain)
+- [ ] 8 Tutors, Offer a Skill, sessions, reviews (screens/routes present; DB lifecycle integration and review tests remain)
+- [ ] 9 Transactions + ledger (sandbox UI/routes present; concurrency, immutability and transaction tests remain)
+- [ ] 10 Reporting + admin console (screens/routes present; moderation integration tests remain)
 - [ ] 11 Final hardening, OWASP self-test, report, demo
 
 ## Known issues / TODO
 
 - Local machine does not have Docker Desktop running; `docker-compose.yml` is provided for containerized Postgres/MailHog. When a live Postgres instance is started, running `pnpm --filter @learnloop/core db:push && pnpm --filter @learnloop/core db:seed` will sync the database.
 - `docs/prompt-pack.md` is missing; restore it before implementing or claiming acceptance for Chunks 5-11.
-- Traceability currently marks SR-08, SR-09, SR-10, SR-11, SR-12, SR-29 as Verified. Existing tests exercise authorization denial, invalid search input, response headers, output encoding, and weak-secret rejection; SR-11 has no database-boundary injection test, and SR-29 tests do not cover every claimed production scenario. Reconcile statuses against actual attack tests before marking further requirements Verified.
-- Current suite contains only `tests/search/*`, `tests/security/{headers,xss-output}.test.ts`, and `packages/core/src/config/env.test.ts`; there are no auth, upload, admin, transaction, privacy, messaging, or reporting tests yet.
+- Several workflows now rely on PostgreSQL and MailHog, which were unavailable during browser checks. Do not mark requirements Verified based solely on static routes or mocked tests; add database-backed abuse tests before asserting completion.
+- Browser checks covered login/signup/help/profile at 360px; database-backed request completion and admin actions were not exercised. Production builds confirm all frontend routes compile.
+- Next build output is redirected through ignored `.next` junctions to D: because C: has limited free space; do not delete these junction targets while builds are active.
 
 ## Commands
 

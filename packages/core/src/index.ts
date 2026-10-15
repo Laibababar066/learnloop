@@ -30,6 +30,10 @@ export * from './search';
 // Policy
 export * from './policy';
 export * from './validation/auth-schemas';
+export * from './validation/help-schemas';
+export * from './validation/profile-schemas';
+export * from './validation/transaction-schemas';
+export * from './validation/privacy-schemas';
 
 // Private resource file storage
 export * from './storage/local-storage';
