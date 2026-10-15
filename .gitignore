@@ -18,7 +18,7 @@ build/
 !.env.example
 
 # Local storage and file uploads
-storage/
+/storage/
 uploads/
 tmp/
 *.log

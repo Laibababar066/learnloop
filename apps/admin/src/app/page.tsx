@@ -1,97 +1,156 @@
-import Link from 'next/link';
-import { ShieldCheck, FileText, AlertTriangle, Lock } from 'lucide-react';
+'use client';
+
+import { useEffect, useState, type FormEvent } from 'react';
+import { ArrowRight, FileText, LockKeyhole, LogOut } from 'lucide-react';
+
+interface AdminUser {
+  id: string;
+  email: string;
+  fullName: string;
+  role: 'MODERATOR' | 'ADMIN';
+}
+
+interface TotpSetup {
+  secret: string;
+  otpauthUrl: string;
+}
 
 export default function AdminDashboardPage() {
+  const [user, setUser] = useState<AdminUser | null>(null);
+  const [csrfToken, setCsrfToken] = useState('');
+  const [checking, setChecking] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [code, setCode] = useState('');
+  const [setup, setSetup] = useState<TotpSetup | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data?.user) {
+          setUser(data.user);
+          setCsrfToken(data.csrfToken);
+        }
+      })
+      .finally(() => setChecking(false));
+  }, []);
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    const payload = setup
+      ? { email, password, secret: setup.secret, totpCode: code }
+      : { email, password, ...(code ? { totpCode: code } : {}) };
+    try {
+      const response = await fetch(setup ? '/api/auth/setup-totp' : '/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify(payload),
+      });
+      const data = await response.json();
+      if (data.setupRequired) {
+        setSetup({ secret: data.secret, otpauthUrl: data.otpauthUrl });
+        setCode('');
+      } else if (!response.ok) {
+        setError(data.error || 'Sign in failed.');
+      } else {
+        const session = await fetch('/api/auth/me', { credentials: 'include' }).then((res) => res.json());
+        setUser(data.user);
+        setCsrfToken(session.csrfToken ?? '');
+        setSetup(null);
+        setPassword('');
+        setCode('');
+      }
+    } catch {
+      setError('The admin service could not be reached. Try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function logout() {
+    await fetch('/api/auth/logout', {
+      method: 'POST',
+      headers: { 'x-csrf-token': csrfToken },
+      credentials: 'include',
+    });
+    setUser(null);
+    setCsrfToken('');
+  }
+
   return (
-    <div className="flex-1 flex flex-col max-w-5xl mx-auto w-full px-6 py-8">
-      {/* Admin Top Header */}
-      <header className="flex items-center justify-between border-b border-line pb-4 mb-8">
-        <div className="flex items-center space-x-3">
-          <span className="font-serif font-bold text-2xl tracking-tight">LearnLoop</span>
-          <span className="text-xs uppercase tracking-wider px-2 py-0.5 bg-paper-2 border border-line rounded font-mono">
-            Admin & Moderation
-          </span>
+    <div className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
+      <header className="flex items-center justify-between gap-4 border-b border-line pb-4 mb-8">
+        <div className="flex items-center gap-3">
+          <span className="font-serif font-bold text-xl sm:text-2xl">LearnLoop</span>
+          <span className="text-[10px] sm:text-xs uppercase px-2 py-1 bg-paper-2 border border-line font-mono">Admin & Moderation</span>
         </div>
-        <div className="flex items-center space-x-4 text-xs font-mono text-muted">
-          <span className="flex items-center gap-1.5">
-            <Lock className="w-3.5 h-3.5 text-accent" />
-            2FA Active
-          </span>
-          <span className="border-l border-line pl-4">moderator@learnloop.pk</span>
-        </div>
+        {user && (
+          <button type="button" onClick={logout} className="inline-flex items-center gap-2 text-xs text-muted min-h-11">
+            <LogOut className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" /> Sign out
+          </button>
+        )}
       </header>
 
-      {/* Admin Content */}
-      <main className="space-y-8">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-serif font-bold text-ink">
-            Moderation <span className="bg-accent-wash px-1 rounded">Console</span>
-          </h1>
-          <p className="text-muted text-sm mt-1">
-            Review pending student verifications, flagged course materials, and trust reports.
-          </p>
-        </div>
-
-        {/* 3 Moderation Queues */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-5 bg-paper-2 border border-line rounded space-y-3">
-            <div className="flex items-center justify-between">
-              <ShieldCheck className="w-5 h-5 text-accent stroke-[1.5]" />
-              <span className="text-xs font-mono bg-paper border border-line px-2 py-0.5 rounded font-bold">
-                1 Pending
-              </span>
-            </div>
+      {checking ? (
+        <p className="text-sm text-muted" role="status">Checking your admin session…</p>
+      ) : user ? (
+        <main className="space-y-8">
+          <div className="flex items-start justify-between gap-4 border-b border-line pb-5">
             <div>
-              <h2 className="font-serif font-bold text-base text-ink">Student Verifications</h2>
-              <p className="text-xs text-muted mt-1">Verify university emails & student ID cards</p>
+              <p className="text-xs text-muted">{user.fullName} · {user.role}</p>
+              <h1 className="font-serif text-2xl sm:text-3xl font-bold mt-2">Moderation <span className="bg-accent-wash px-1">Console</span></h1>
+              <p className="text-sm text-muted mt-2">Review student uploads and keep shared resources trustworthy.</p>
             </div>
-            <Link
-              href="/verifications"
-              className="inline-block text-xs font-semibold text-accent underline decoration-line pt-2"
-            >
-              Open verification queue &rarr;
-            </Link>
+            <span className="flex items-center gap-1.5 text-xs text-muted shrink-0">
+              <LockKeyhole className="w-4 h-4 text-accent" strokeWidth={1.5} aria-hidden="true" /> TOTP active
+            </span>
           </div>
-
-          <div className="p-5 bg-paper-2 border border-line rounded space-y-3">
-            <div className="flex items-center justify-between">
-              <FileText className="w-5 h-5 text-accent stroke-[1.5]" />
-              <span className="text-xs font-mono bg-paper border border-line px-2 py-0.5 rounded font-bold">
-                0 Pending
-              </span>
-            </div>
-            <div>
-              <h2 className="font-serif font-bold text-base text-ink">Resource Review Queue</h2>
-              <p className="text-xs text-muted mt-1">Check post-scan academic uploads</p>
-            </div>
-            <Link
-              href="/resources"
-              className="inline-block text-xs font-semibold text-accent underline decoration-line pt-2"
-            >
-              Open review queue &rarr;
-            </Link>
+          <a href="/resources" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+            <FileText className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block text-base font-semibold text-ink group-hover:text-accent">Resource review queue</span>
+              <span className="block text-sm text-muted mt-1">Inspect scan status, approve clean uploads, or reject unsafe files.</span>
+            </span>
+            <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
+          </a>
+          <p className="text-xs text-muted">Student verification and report queues are not connected yet.</p>
+        </main>
+      ) : (
+        <main className="max-w-md space-y-6">
+          <div>
+            <h1 className="font-serif text-2xl font-bold">Admin sign in</h1>
+            <p className="text-sm text-muted mt-2">Use your moderator or admin account.</p>
           </div>
-
-          <div className="p-5 bg-paper-2 border border-line rounded space-y-3">
-            <div className="flex items-center justify-between">
-              <AlertTriangle className="w-5 h-5 text-accent stroke-[1.5]" />
-              <span className="text-xs font-mono bg-paper border border-line px-2 py-0.5 rounded font-bold">
-                0 Reports
-              </span>
-            </div>
-            <div>
-              <h2 className="font-serif font-bold text-base text-ink">User & Content Reports</h2>
-              <p className="text-xs text-muted mt-1">Handle student disputes & policy violations</p>
-            </div>
-            <Link
-              href="/reports"
-              className="inline-block text-xs font-semibold text-accent underline decoration-line pt-2"
-            >
-              Open reports log &rarr;
-            </Link>
-          </div>
-        </div>
-      </main>
+          <form onSubmit={submit} className="space-y-4">
+            <label className="block text-sm font-semibold">Email
+              <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} className="input mt-1" />
+            </label>
+            <label className="block text-sm font-semibold">Password
+              <input type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} className="input mt-1" />
+            </label>
+            {setup && (
+              <div className="border-l-2 border-accent pl-3 text-xs text-muted space-y-2">
+                <p>Add this account to your authenticator app, then enter its current code.</p>
+                <p className="break-all font-mono">{setup.secret}</p>
+                <a href={setup.otpauthUrl} className="underline break-all">Open authenticator setup</a>
+              </div>
+            )}
+            <label className="block text-sm font-semibold">Authenticator code
+              <input inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} className="input mt-1" />
+            </label>
+            {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+            <button type="submit" disabled={busy} className="min-h-11 px-5 border border-ink bg-accent text-ink font-semibold btn-press disabled:opacity-60">
+              {busy ? 'Checking…' : setup ? 'Enable TOTP and continue' : 'Sign in'}
+            </button>
+          </form>
+        </main>
+      )}
     </div>
   );
 }

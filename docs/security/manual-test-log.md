@@ -1,6 +1,7 @@
 # Manual Security Test Log
 
 ## Chunk 0: Project Rules and Handoff
+
 - Repository structure, handoff log, and rules initialized.
 
 ---
@@ -8,18 +9,21 @@
 ## Chunk 1: Foundation Baseline
 
 ### Test 1: Production Startup Guard against Weak Secrets (SR-29)
+
 - **Method**: Set `NODE_ENV=production` and `SESSION_SECRET=dev_insecure_session_secret_learnloop_min_32_chars_long!`. Attempted to initialize configuration module.
 - **Expected Result**: System throws `[CRITICAL SECURITY VIOLATION]` and refuses to boot.
 - **Observed Result**: Verified by Vitest test in `packages/core/src/config/env.test.ts` throwing expected exception: `[CRITICAL SECURITY VIOLATION] SESSION_SECRET is using a weak or default value in production. LearnLoop will not boot.`
 - **Result**: PASS.
 
 ### Test 2: Short Secret Rejection (< 32 characters)
+
 - **Method**: Provided `SESSION_SECRET=short_secret` (12 characters).
 - **Expected Result**: Zod schema validation failure.
 - **Observed Result**: Caught validation exception: `SESSION_SECRET must be at least 32 characters long`.
 - **Result**: PASS.
 
 ### Test 3: Admin vs Web Port Separation (SR-28)
+
 - **Method**: Verified `apps/web/package.json` specifies port 3000 and `apps/admin/package.json` specifies port 3001.
 - **Expected Result**: Distinct origins for web client and admin moderation console.
 - **Observed Result**: Web operates on `http://localhost:3000`; Admin operates on `http://localhost:3001`.
@@ -30,14 +34,108 @@
 ## Chunk 2: Design System & Security Headers
 
 ### Test 1: Clickjacking & Frame Ancestor Defense (SR-12)
+
 - **Method**: Inspected middleware response headers for `X-Frame-Options` and `Content-Security-Policy`.
 - **Expected Result**: `X-Frame-Options: DENY` and `frame-ancestors 'none'` present on all routes.
 - **Observed Result**: Response headers verified by `tests/security/headers.test.ts`.
 - **Result**: PASS.
 
 ### Test 2: Nonce-Based Content Security Policy (SR-10)
+
 - **Method**: Evaluated `Content-Security-Policy` header emitted by `apps/web/src/middleware.ts`.
 - **Expected Result**: Header contains `script-src 'self' 'nonce-<base64>'` and blocks unauthorized inline scripts.
 - **Observed Result**: Base64 nonces correctly generated per request and asserted in automated Vitest suite.
 - **Result**: PASS.
+
+---
+
+## Chunk 5: Home, Explore, Search & Resource Detail
+
+### Test 1: Search Parameter Validation & Length Bounds (SR-09)
+
+- **Method**: Passed queries of 201+ characters and negative price/semester filters to `searchQuerySchema`.
+- **Expected Result**: Zod validation throws error rejecting query length and invalid numbers.
+- **Observed Result**: Rejected with `Query must be at most 200 characters`. Verified in `tests/search/validation.test.ts`.
+- **Result**: PASS.
+
+### Test 2: SQL Injection String Handling (SR-11)
+
+- **Method**: Submitted queries containing `' OR '1'='1`, `'; DROP TABLE "Resource";--`, and `UNION SELECT`.
+- **Expected Result**: Parsed strictly as literal strings; parameterized query execution by Prisma ORM prevents SQL interpretation.
+- **Observed Result**: Query parser and validation schema accept them safely as plain text without throwing or executing SQL. Verified in `tests/search/validation.test.ts` and `tests/search/query-parser.test.ts`.
+- **Result**: PASS.
+
+### Test 3: Draft Resource IDOR Containment & 404 Enumeration Resistance (SR-08, SR-31)
+
+- **Method**: Attempted to access an unauthenticated/unauthorized student's draft resource using `canViewResource` / `getResourceDetail`.
+- **Expected Result**: Access denied with `null` / `404 Not Found` (identical response to a non-existent resource ID).
+- **Observed Result**: Anonymous and non-owner student requests returned `null` (404), while author and moderator/admin received the resource. Verified in `tests/search/resource-policy.test.ts`.
+- **Result**: PASS.
+
+### Test 4: Sliding-Window Rate Limiting (SR-03)
+
+- **Method**: Fired rapid request bursts exceeding max threshold against discovery rate limiter.
+- **Expected Result**: First N requests succeed with decrementing remaining counter; (N+1)th request returns `isAllowed: false` and integer `resetSeconds`.
+- **Observed Result**: Accurately throttled with `isAllowed: false`. Verified in `tests/search/rate-limit.test.ts`.
+- **Result**: PASS.
+
+### Test 5: Output Encoding & Stored XSS Mitigation (SR-10)
+
+- **Method**: Scanned JSX codebase for `dangerouslySetInnerHTML` on user content, and tested entity encoding on `<script>`, `onerror=`, `<iframe>` tags.
+- **Expected Result**: Zero instances of `dangerouslySetInnerHTML` on user data; all probe tags rendered harmlessly escaped.
+- **Observed Result**: Verified in `tests/security/xss-output.test.ts`.
+- **Result**: PASS.
+
+### Test 6: SQL Injection at Prisma Query Construction (SR-11)
+
+- **Method**: Sent `x%' OR 1=1; DROP TABLE Resource; --` through `searchQuerySchema` and `searchResources`, with Prisma mocked at the database client boundary.
+- **Expected Result**: The payload remains a scalar search value inside Prisma's structured `contains` filters; it does not become raw SQL or query operators.
+- **Observed Result**: `tests/search/prisma-search.test.ts` asserts the count and result queries use the expected structured filter and passes. PostgreSQL execution was not exercised because no database is running.
+- **Result**: PASS (service query construction; database integration unverified).
+
+---
+
+## Chunk 6: Secure Upload, Review Queue & My Library
+
+### Test 1: Upload Type Confusion and Active Content (SR-13)
+
+- **Method**: Submitted executable/double-extension names, incorrect MIME, non-PDF magic bytes, an oversized payload, encrypted PDF markers, and JavaScript/launch markers to the upload validator.
+- **Expected Result**: Every malicious or unsupported file is rejected before storage.
+- **Observed Result**: All attack cases rejected by `tests/security/upload-validation.test.ts`; valid single-extension PDF accepted.
+- **Result**: PASS.
+
+### Test 2: Direct Storage and Traversal (SR-14)
+
+- **Method**: Attempted a storage root under the web public directory and keys containing `../` and Windows traversal separators.
+- **Expected Result**: Public roots and traversal keys are rejected; generated storage keys are randomized and private.
+- **Observed Result**: `packages/core/src/storage/local-storage.test.ts` verifies root rejection, key format, byte retrieval, and traversal rejection.
+- **Result**: PASS.
+
+### Test 3: Scanner Failure and Quarantine (SR-15)
+
+- **Method**: Simulated ClamAV unavailable and infected outcomes through the admin rescan route.
+- **Expected Result**: Unavailable scanner leaves records unchanged in quarantine; infected files become rejected and are never published.
+- **Observed Result**: `tests/security/admin-scan.test.ts` passed both cases. Live ClamAV protocol integration was not run.
+- **Result**: PASS (route behavior under mocked scanner; live scanner unverified).
+
+### Test 4: Moderator Approval Gate (SR-07, SR-15)
+
+- **Method**: Attempted approval without an admin session and approval of a quarantined file.
+- **Expected Result**: Both attempts are denied without database update; a clean pending file can be approved and audited.
+- **Observed Result**: `tests/security/admin-review.test.ts` passed these attempts and the valid review case.
+- **Result**: PASS.
+
+### Test 5: Admin Session and TOTP Enrollment Gate (SR-28)
+
+- **Method**: Presented a student session and a moderator session without TOTP enrollment to the admin validator.
+- **Expected Result**: Both sessions are denied; an enrolled moderator session is accepted.
+- **Observed Result**: `packages/core/src/auth/admin-session.test.ts` passed all cases. Full login enrollment flow still needs end-to-end verification.
+- **Result**: PASS (session policy unit tests; browser login unverified).
+
+### Test 6: Signed Download Token (SR-16)
+
+- **Method**: Modified token payload/signature and replayed an expired token.
+- **Expected Result**: Tampered, malformed, and expired tokens are rejected.
+- **Observed Result**: `packages/core/src/storage/signed-download.test.ts` passed. Download route entitlement rechecks are implemented but do not yet have route-level tests.
+- **Result**: PASS (token primitive; route authorization unverified).
 

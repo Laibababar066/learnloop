@@ -8,11 +8,11 @@ services:
       POSTGRES_PASSWORD: learnloop_dev_pass
       POSTGRES_DB: learnloop
     ports:
-      - "5432:5432"
+      - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U learnloop -d learnloop"]
+      test: ['CMD-SHELL', 'pg_isready -U learnloop -d learnloop']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,11 +22,23 @@ services:
     container_name: learnloop-mailhog
     restart: unless-stopped
     ports:
-      - "1025:1025" # SMTP server
-      - "8025:8025" # Web UI
+      - '1025:1025' # SMTP server
+      - '8025:8025' # Web UI
     logging:
-      driver: "none"
+      driver: 'none'
+
+  clamav:
+    image: clamav/clamav:stable
+    container_name: learnloop-clamav
+    profiles: ['scan']
+    restart: unless-stopped
+    ports:
+      - '3310:3310'
+    volumes:
+      - clamdata:/var/lib/clamav
 
 volumes:
   pgdata:
+    driver: local
+  clamdata:
     driver: local

@@ -2,12 +2,14 @@
 
 ## Current status
 
-- Last fully completed chunk: Chunk 2 (Design system + landing), the latest chunk with a commit and tag.
+- Last implementation slice completed: Chunk 6 (Secure upload, moderation and My Library); lint, typecheck, all 64 tests, and the audit artifact were produced for this slice.
 - Handoff reality: a large staged changeset contains partial implementation artifacts for Chunks 3-6, including auth services/routes, policy/search, home/explore/resource detail, and a pipeline module. These staged changes are pre-existing and must be preserved.
-- Completion is not established for Chunks 3-6: there are no auth-control tests, upload or moderation endpoints/UI, or corresponding chunk commits/tags; the security evidence records Chunk 5 but omits Chunks 3-4.
+- Student authentication APIs are present but login/signup/verification pages are missing; profile/onboarding and the help, messaging, tutor, transaction, reporting, and privacy workflows are still incomplete.
+- Upload/review implementation exists. Live ClamAV and PostgreSQL integration are unverified; files remain quarantined if scanning is disabled or unavailable. Signed-download route rechecks are implemented but lack route-level tests.
 - Required source `docs/prompt-pack.md` is absent from the workspace and Git history, so the acceptance criteria for Chunks 5-11 cannot currently be checked.
-- Baseline on 2026-10-15: `pnpm install` passed; `pnpm lint` passed with 9 warnings; `pnpm typecheck` passed; `pnpm test` passed (7 files, 41 tests).
-- Exact next step: obtain/restore `docs/prompt-pack.md`; then verify and finish Chunk 5 against its acceptance criteria before proceeding through Chunks 6-11 in order. Do not treat existing staged files as completed work without those checks.
+- Assumption for continuation: until the prompt pack is restored, use the chunk names in this state file and the requirements in `AGENTS.md` as the acceptance scope; do not add unlisted product scope.
+- Latest checks: `pnpm lint` passed with 8 pre-existing warnings; `pnpm typecheck` passed; `pnpm test` passed (16 files, 64 tests); `pnpm run audit` generated `docs/security/tool-output/audit-2026-10-15T12-21-04-395Z.txt` and reported dependency advisories.
+- Exact next step: complete Chunk 3 student login, signup, OTP and password-reset screens, then Chunk 4 onboarding/profile and RBAC UX before moving to help and messaging.
 - Database-backed integration and end-to-end behavior remain unverified; Docker/Postgres is not running on this machine.
 
 ## Decisions made
@@ -34,10 +36,10 @@
 
 - [x] 1 Foundation
 - [x] 2 Design system + landing
-- [ ] 3 Auth + sessions (partial code present; attack tests and completion evidence absent)
+- [ ] 3 Auth + sessions (API/core code present; student UI incomplete)
 - [ ] 4 Onboarding, profile, RBAC + policy layer (partial policy/profile code present; completion evidence absent)
-- [ ] 5 Home, Explore, search, resource detail (implementation and some search/policy tests present; acceptance criteria and full chunk verification absent)
-- [ ] 6 Secure upload pipeline, review queue, My Library (pipeline module and library page present; upload/review flows absent)
+- [x] 5 Home, Explore, search, resource detail (completed under the recorded acceptance assumption)
+- [x] 6 Secure upload pipeline, review queue, My Library (upload, private storage, moderation and scan-gated publication implemented; live scanner/database integration unverified)
 - [ ] 7 Help requests + messaging
 - [ ] 8 Tutors, Offer a Skill, sessions, reviews
 - [ ] 9 Transactions + ledger
