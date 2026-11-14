@@ -100,19 +100,19 @@ sequenceDiagram
 
 ## 3. Location of Cross-Cutting Concerns
 
-| Concern | Implementation Location | Security Requirement | Architectural Decision |
-| --- | --- | --- | --- |
-| **Password Hashing** | `packages/core/src/auth/password.ts` | SR-01 | Argon2id with 19MB memory cost, 2 iterations, 1 parallelism. |
-| **OTP & Verification** | `packages/core/src/auth/otp.ts` | SR-02, SR-32 | 6-digit numeric OTP stored as SHA-256 hash, 10 min TTL, max 5 attempts. |
-| **Rate Limiting** | `packages/core/src/security/rate-limit.ts` | SR-03 | In-memory token bucket sliding window per IP and per account identity. |
-| **Session Security** | `packages/core/src/auth/session.ts` | SR-05 | `__Host-` prefixed cookie, HttpOnly, Secure, SameSite=Lax, rotated on login. |
-| **Object Authorization**| `packages/core/src/policies/index.ts` | SR-08 | Single policy registry evaluating ownership and entitlement. |
-| **Output Encoding & CSP**| `apps/web/src/middleware.ts` | SR-10, SR-12 | Strict Content-Security-Policy with nonces; no `dangerouslySetInnerHTML`. |
-| **File Storage Pipeline**| `packages/core/src/storage/` | SR-13, SR-14 | UUID-based disk storage outside public web directory behind `StorageAdapter`. |
-| **Malware Scanning Hook**| `packages/core/src/storage/scanner.ts`| SR-15 | Files start `QUARANTINED`. Background scanner or ClamAV interface updates status. |
-| **Expiring Downloads** | `packages/core/src/storage/signer.ts` | SR-16 | HMAC-signed URLs with 5-minute expiry verifying buyer entitlement at download time. |
-| **Watermarked Previews**| `packages/core/src/storage/preview.ts` | SR-17 | PDF first-page rendering with dynamic diagonal watermark before public view. |
-| **Idempotency & Ledger**| `packages/core/src/ledger/` | SR-19, SR-20, SR-21 | Idempotency keys on transactions; append-only double-entry ledger. |
-| **Audit Hash Chain** | `packages/core/src/audit/chain.ts` | SR-27 | Immutable cryptographic hash chain linking all system actions. |
-| **Admin Separation** | `apps/admin` (Port 3001) | SR-28 | Isolated origin, distinct cookie name, mandatory TOTP 2FA. |
-| **Secret Invariants** | `packages/core/src/config/env.ts` | SR-29 | Server refuses to start in production if weak/default secrets are found. |
+| Concern                   | Implementation Location                    | Security Requirement | Architectural Decision                                                              |
+| ------------------------- | ------------------------------------------ | -------------------- | ----------------------------------------------------------------------------------- |
+| **Password Hashing**      | `packages/core/src/auth/password.ts`       | SR-01                | Argon2id with 19MB memory cost, 2 iterations, 1 parallelism.                        |
+| **OTP & Verification**    | `packages/core/src/auth/otp.ts`            | SR-02, SR-32         | 6-digit numeric OTP stored as SHA-256 hash, 10 min TTL, max 5 attempts.             |
+| **Rate Limiting**         | `packages/core/src/security/rate-limit.ts` | SR-03                | In-memory token bucket sliding window per IP and per account identity.              |
+| **Session Security**      | `packages/core/src/auth/session.ts`        | SR-05                | `__Host-` prefixed cookie, HttpOnly, Secure, SameSite=Lax, rotated on login.        |
+| **Object Authorization**  | `packages/core/src/policies/index.ts`      | SR-08                | Single policy registry evaluating ownership and entitlement.                        |
+| **Output Encoding & CSP** | `apps/web/src/middleware.ts`               | SR-10, SR-12         | Strict Content-Security-Policy with nonces; no `dangerouslySetInnerHTML`.           |
+| **File Storage Pipeline** | `packages/core/src/storage/`               | SR-13, SR-14         | UUID-based disk storage outside public web directory behind `StorageAdapter`.       |
+| **Malware Scanning Hook** | `packages/core/src/storage/scanner.ts`     | SR-15                | Files start `QUARANTINED`. Background scanner or ClamAV interface updates status.   |
+| **Expiring Downloads**    | `packages/core/src/storage/signer.ts`      | SR-16                | HMAC-signed URLs with 5-minute expiry verifying buyer entitlement at download time. |
+| **Watermarked Previews**  | `packages/core/src/storage/preview.ts`     | SR-17                | PDF first-page rendering with dynamic diagonal watermark before public view.        |
+| **Idempotency & Ledger**  | `packages/core/src/ledger/`                | SR-19, SR-20, SR-21  | Idempotency keys on transactions; append-only double-entry ledger.                  |
+| **Audit Hash Chain**      | `packages/core/src/audit/chain.ts`         | SR-27                | Immutable cryptographic hash chain linking all system actions.                      |
+| **Admin Separation**      | `apps/admin` (Port 3001)                   | SR-28                | Isolated origin, distinct cookie name, mandatory TOTP 2FA.                          |
+| **Secret Invariants**     | `packages/core/src/config/env.ts`          | SR-29                | Server refuses to start in production if weak/default secrets are found.            |

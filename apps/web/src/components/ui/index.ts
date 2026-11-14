@@ -7,11 +7,4 @@ export { SegmentedTabs, Chip } from './Tabs';
 export { Avatar, UniversityBadge, VerifiedStamp, Rating } from './Identity';
 export { ResourceRow, TutorRow, HelpRequestRow } from './Rows';
 export { Skeleton, ResourceRowSkeleton, TutorRowSkeleton } from './Skeleton';
-export {
-  LoopLine,
-  StepLoop,
-  HighlightWord,
-  PencilLink,
-  EmptyState,
-  ErrorState,
-} from './Loop';
+export { LoopLine, StepLoop, HighlightWord, PencilLink, EmptyState, ErrorState } from './Loop';

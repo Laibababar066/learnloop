@@ -84,8 +84,8 @@ const config: Config = {
         out: 'var(--ease-out)',
       },
       maxWidth: {
-        'content': '680px',
-        'wide': '960px',
+        content: '680px',
+        wide: '960px',
         'full-wide': '1200px',
       },
       screens: {

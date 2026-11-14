@@ -25,7 +25,7 @@ const MODE_TABS = [
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, refresh, isLoading: authLoading } = useAuth();
+  const { user, csrfToken, refresh, isLoading: authLoading } = useAuth();
   const [universities, setUniversities] = useState<UniversityOption[]>([]);
   const [universityId, setUniversityId] = useState('');
   const [programId, setProgramId] = useState('');
@@ -70,7 +70,7 @@ export default function OnboardingPage() {
     try {
       const response = await fetch('/api/me/profile', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         credentials: 'include',
         body: JSON.stringify({
           universityId,

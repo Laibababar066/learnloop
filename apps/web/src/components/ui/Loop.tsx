@@ -149,7 +149,13 @@ export function StepLoop({ steps, currentStep, className = '' }: StepLoopProps) 
               >
                 {isDone ? (
                   <svg width="10" height="8" viewBox="0 0 10 8" fill="none" aria-hidden="true">
-                    <path d="M1 4l3 3 5-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M1 4l3 3 5-6"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 ) : (
                   stepNum
@@ -186,11 +192,7 @@ interface HighlightWordProps {
 }
 
 export function HighlightWord({ children, className = '' }: HighlightWordProps) {
-  return (
-    <span className={`highlight-word ${className}`}>
-      {children}
-    </span>
-  );
+  return <span className={`highlight-word ${className}`}>{children}</span>;
 }
 
 /**
@@ -314,4 +316,3 @@ export function ErrorState({
     </div>
   );
 }
-

@@ -60,7 +60,55 @@ export const GET = pipeline(withAuth)(async (req: NextRequest, ctx: PipelineCont
     return NextResponse.json({ error: 'Invalid library tab.' }, { status: 400 });
   }
 
-  if (tab === 'purchased') return NextResponse.json({ items: [], nextCursor: null });
+  if (tab === 'purchased') {
+    const orders = await prisma.order.findMany({
+      where: { buyerId: userId, status: 'PAID', resourceId: { not: null } },
+      orderBy: { createdAt: 'desc' },
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      include: {
+        resource: {
+          include: {
+            owner: { select: { fullName: true, verificationStatus: true } },
+            course: {
+              select: {
+                name: true,
+                code: true,
+                university: { select: { shortName: true, name: true } },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    const hasMore = orders.length > limit;
+    const items = orders.slice(0, limit);
+
+    return NextResponse.json({
+      items: items
+        .filter((order) => order.resource !== null)
+        .map((order) => ({
+          orderId: order.id,
+          purchasedAt: order.createdAt,
+          amountMinor: order.amountMinor,
+          resource: {
+            id: order.resource!.id,
+            title: order.resource!.title,
+            description: order.resource!.description,
+            topic: order.resource!.topic,
+            semester: order.resource!.semester,
+            priceMinor: order.resource!.priceMinor,
+            ownerName: order.resource!.owner.fullName,
+            ownerVerificationStatus: order.resource!.owner.verificationStatus,
+            courseName: order.resource!.course.name,
+            courseCode: order.resource!.course.code,
+            universityShortName: order.resource!.course.university.shortName,
+          },
+        })),
+      nextCursor: hasMore ? (items[items.length - 1]?.id ?? null) : null,
+    });
+  }
 
   const savedResources = await prisma.savedResource.findMany({
     where: { userId },

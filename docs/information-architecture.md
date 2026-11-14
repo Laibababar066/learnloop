@@ -23,49 +23,50 @@ LearnLoop follows a strict **mobile-first navigation hierarchy** optimized for o
 
 ### Phase 1: Core Identity, Cross-University Discovery & Resource Library
 
-| Route | Purpose | Data Needed | Primary Action | Secondary Action | Persona |
-| --- | --- | --- | --- | --- | --- |
-| `/` | Landing / Daily portal | Top 3 recommended notes, top 3 open help requests, student university affiliation | Select 1 of 4 core actions (Find notes, Find tutor, Ask help, Explore skills) | View all explore / help | Ayesha, Ali |
-| `/auth/login` | Student authentication | Email, password, CSRF token | Log In | Forgot Password / Create Account | All |
-| `/auth/signup` | University account creation | Name, university domain email, password, university select | Send Verification OTP | Log In | New Students |
-| `/auth/verify-otp` | Verify university email OTP | Email, 6-digit OTP code | Verify Email | Resend OTP (rate-limited) | New Students |
-| `/onboarding/verify-id` | Upload Student ID card (manual fallback) | Student ID photo / scan | Submit ID for Review | Skip for now (restricted mode) | Unverified Students |
-| `/explore` | Cross-university search & browse | Query, university alias, course alias, price hint, page | Execute Search / Change Segment | Open Filter Sheet | Ayesha, Ali |
-| `/resources/[id]` | Resource detail & watermarked preview | Resource title, owner university, course, topic, price, 1-page preview image | Get Resource (Free) / Purchase (Paid) | Save to My Library / Report | Ayesha |
-| `/resources/upload` | Upload study materials | University, course, title, topic, price (PKR minor), PDF file | Upload & Submit for Scan | Save as Draft | Ali, Contributors |
-| `/profile` | Profile & mode switcher | User profile, university badge, verification stamp, mode | Toggle Learning / Teaching mode | Edit Profile / Security Settings | All |
-| `/profile/library` | My saved & purchased resources | Entitled resources list, signed expiring download links | Download PDF | View Details | Ayesha |
+| Route                   | Purpose                                  | Data Needed                                                                       | Primary Action                                                                | Secondary Action                 | Persona             |
+| ----------------------- | ---------------------------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | -------------------------------- | ------------------- |
+| `/`                     | Landing / Daily portal                   | Top 3 recommended notes, top 3 open help requests, student university affiliation | Select 1 of 4 core actions (Find notes, Find tutor, Ask help, Explore skills) | View all explore / help          | Ayesha, Ali         |
+| `/auth/login`           | Student authentication                   | Email, password, CSRF token                                                       | Log In                                                                        | Forgot Password / Create Account | All                 |
+| `/auth/signup`          | University account creation              | Name, university domain email, password, university select                        | Send Verification OTP                                                         | Log In                           | New Students        |
+| `/auth/verify-otp`      | Verify university email OTP              | Email, 6-digit OTP code                                                           | Verify Email                                                                  | Resend OTP (rate-limited)        | New Students        |
+| `/onboarding/verify-id` | Upload Student ID card (manual fallback) | Student ID photo / scan                                                           | Submit ID for Review                                                          | Skip for now (restricted mode)   | Unverified Students |
+| `/explore`              | Cross-university search & browse         | Query, university alias, course alias, price hint, page                           | Execute Search / Change Segment                                               | Open Filter Sheet                | Ayesha, Ali         |
+| `/resources/[id]`       | Resource detail & watermarked preview    | Resource title, owner university, course, topic, price, 1-page preview image      | Get Resource (Free) / Purchase (Paid)                                         | Save to My Library / Report      | Ayesha              |
+| `/resources/upload`     | Upload study materials                   | University, course, title, topic, price (PKR minor), PDF file                     | Upload & Submit for Scan                                                      | Save as Draft                    | Ali, Contributors   |
+| `/profile`              | Profile & mode switcher                  | User profile, university badge, verification stamp, mode                          | Toggle Learning / Teaching mode                                               | Edit Profile / Security Settings | All                 |
+| `/profile/library`      | My saved & purchased resources           | Entitled resources list, signed expiring download links                           | Download PDF                                                                  | View Details                     | Ayesha              |
 
 ### Phase 2: Peer Help Requests, Tutoring & Private Messaging
 
-| Route | Purpose | Data Needed | Primary Action | Secondary Action | Persona |
-| --- | --- | --- | --- | --- | --- |
-| `/help` | Open peer questions board | Course list, university tags, question title, response count | Ask for Help | Filter by my courses | Ayesha, Ali |
-| `/help/new` | Create peer help request | Course, topic title, detailed description | Post Help Request | Cancel | Ayesha |
-| `/help/[id]` | Help request discussion & response | Question details, list of peer responses, accepted state | Submit Response / Accept Helper | Report Question | Ayesha, Ali |
-| `/explore?tab=tutors` | Browse verified peer tutors | Subject, hourly rate, university badge, ratings count | View Tutor Profile | Filter by subject & rate | Ayesha |
-| `/tutors/[id]` | Tutor profile & booking schedule | Bio, verified courses, hourly rate, availability slots | Request Session Booking | Report Profile | Ayesha |
-| `/messages` | Active conversation list | Approved threads (Help accepted or Booking confirmed) | Open Thread | Archive / Block | All |
-| `/messages/[id]` | Private 1-on-1 interaction thread | Messages history, counterparty profile, action status | Send Message | Block & Report | Ayesha, Ali |
-| `/reviews/new` | Post review after completed interaction | Interaction context (Booking/Help), rating (1-5), comment | Submit Review | Skip | Ayesha, Ali |
+| Route                 | Purpose                                 | Data Needed                                                  | Primary Action                  | Secondary Action         | Persona     |
+| --------------------- | --------------------------------------- | ------------------------------------------------------------ | ------------------------------- | ------------------------ | ----------- |
+| `/help`               | Open peer questions board               | Course list, university tags, question title, response count | Ask for Help                    | Filter by my courses     | Ayesha, Ali |
+| `/help/new`           | Create peer help request                | Course, topic title, detailed description                    | Post Help Request               | Cancel                   | Ayesha      |
+| `/help/[id]`          | Help request discussion & response      | Question details, list of peer responses, accepted state     | Submit Response / Accept Helper | Report Question          | Ayesha, Ali |
+| `/explore?tab=tutors` | Browse verified peer tutors             | Subject, hourly rate, university badge, ratings count        | View Tutor Profile              | Filter by subject & rate | Ayesha      |
+| `/tutors/[id]`        | Tutor profile & booking schedule        | Bio, verified courses, hourly rate, availability slots       | Request Session Booking         | Report Profile           | Ayesha      |
+| `/messages`           | Active conversation list                | Approved threads (Help accepted or Booking confirmed)        | Open Thread                     | Archive / Block          | All         |
+| `/messages/[id]`      | Private 1-on-1 interaction thread       | Messages history, counterparty profile, action status        | Send Message                    | Block & Report           | Ayesha, Ali |
+| `/reviews/new`        | Post review after completed interaction | Interaction context (Booking/Help), rating (1-5), comment    | Submit Review                   | Skip                     | Ayesha, Ali |
 
 ### Phase 3: Simulated Payments, Ledger & Admin Moderation Console
 
-| Route | Purpose | Data Needed | Primary Action | Secondary Action | Persona |
-| --- | --- | --- | --- | --- | --- |
-| `/checkout/[orderId]` | Simulated sandbox payment modal | Order item, server price in PKR, idempotency key | Confirm & Pay (Sandbox) | Cancel Order | Ayesha |
-| `/profile/wallet` | Student ledger balance & payouts | Wallet balance, transaction history, ledger entries | Request Payout | View Transaction Receipts | Ali |
-| `apps/admin: /` | Moderation overview dashboard | Counts of pending verifications, quarantined files, reports | Navigate to Queue | Audit Logs | Moderator, Admin |
-| `apps/admin: /verifications` | Review student ID card submissions | ID photos, claimed university email, student details | Approve Verification / Reject | Request clearer photo | Moderator |
-| `apps/admin: /resources` | Review flagged/quarantined resources | File metadata, ClamAV scan logs, document text | Approve Publication / Quarantine | Reject & Delete | Moderator |
-| `apps/admin: /reports` | Resolution of user and content reports | Reported target, evidence, reporter notes | Take Action (Warn/Ban/Dismiss) | Add Internal Notes | Moderator |
-| `apps/admin: /audit` | Tamper-evident system audit log | Cryptographic hash chain, sequence numbers, actor IDs | Verify Chain Integrity | Filter by Action | Admin |
+| Route                        | Purpose                                | Data Needed                                                 | Primary Action                   | Secondary Action          | Persona          |
+| ---------------------------- | -------------------------------------- | ----------------------------------------------------------- | -------------------------------- | ------------------------- | ---------------- |
+| `/checkout/[orderId]`        | Simulated sandbox payment modal        | Order item, server price in PKR, idempotency key            | Confirm & Pay (Sandbox)          | Cancel Order              | Ayesha           |
+| `/profile/wallet`            | Student ledger balance & payouts       | Wallet balance, transaction history, ledger entries         | Request Payout                   | View Transaction Receipts | Ali              |
+| `apps/admin: /`              | Moderation overview dashboard          | Counts of pending verifications, quarantined files, reports | Navigate to Queue                | Audit Logs                | Moderator, Admin |
+| `apps/admin: /verifications` | Review student ID card submissions     | ID photos, claimed university email, student details        | Approve Verification / Reject    | Request clearer photo     | Moderator        |
+| `apps/admin: /resources`     | Review flagged/quarantined resources   | File metadata, ClamAV scan logs, document text              | Approve Publication / Quarantine | Reject & Delete           | Moderator        |
+| `apps/admin: /reports`       | Resolution of user and content reports | Reported target, evidence, reporter notes                   | Take Action (Warn/Ban/Dismiss)   | Add Internal Notes        | Moderator        |
+| `apps/admin: /audit`         | Tamper-evident system audit log        | Cryptographic hash chain, sequence numbers, actor IDs       | Verify Chain Integrity           | Filter by Action          | Admin            |
 
 ---
 
 ## 3. Mermaid Diagrams of Core User Flows
 
 ### Flow 1: New Student Onboarding
+
 ```mermaid
 flowchart TD
     Start([Visit LearnLoop]) --> Signup[Enter Name, University Email, Password]
@@ -82,6 +83,7 @@ flowchart TD
 ```
 
 ### Flow 2: Returning Student Authentication
+
 ```mermaid
 flowchart TD
     Start([Visit Login]) --> InputCreds[Enter Email & Password]
@@ -96,6 +98,7 @@ flowchart TD
 ```
 
 ### Flow 3: Find Notes (Cross-University Discovery & Acquisition)
+
 ```mermaid
 flowchart TD
     Home([Student Home]) --> Search[Enter Query e.g. 'DSA NUST']
@@ -112,6 +115,7 @@ flowchart TD
 ```
 
 ### Flow 4: Find & Book a Peer Tutor
+
 ```mermaid
 flowchart TD
     Explore([Explore Tab]) --> TutorTab[Select 'Tutors' Segment]
@@ -128,6 +132,7 @@ flowchart TD
 ```
 
 ### Flow 5: Ask for Peer Help
+
 ```mermaid
 flowchart TD
     Home([Student Home]) --> ClickAsk[Click 'Ask for Help']
@@ -145,6 +150,7 @@ flowchart TD
 ```
 
 ### Flow 6: Become a Tutor (Mode Switch)
+
 ```mermaid
 flowchart TD
     Profile([Student Profile]) --> ToggleMode[Switch to Teaching Mode]
@@ -157,6 +163,7 @@ flowchart TD
 ```
 
 ### Flow 7: Upload Resource & File Pipeline
+
 ```mermaid
 flowchart TD
     UploadClick([Click Upload]) --> FormSelect[Select Course, Topic, Title, Price]
@@ -176,6 +183,7 @@ flowchart TD
 ```
 
 ### Flow 8: Authorized Direct Messaging
+
 ```mermaid
 flowchart TD
     Interaction([Accepted Help / Booked Session]) --> InitChat[System opens Conversation with Participants]
@@ -188,6 +196,7 @@ flowchart TD
 ```
 
 ### Flow 9: Reporting & Content Moderation
+
 ```mermaid
 flowchart TD
     Content([User / Resource / Message]) --> ClickFlag[Click 'Report' Button]

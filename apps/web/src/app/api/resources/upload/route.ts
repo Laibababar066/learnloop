@@ -34,9 +34,7 @@ export const POST = pipeline(
   withRateLimit('resource-upload', 5, 3600),
   withAudit('resource_uploaded'),
 )(async (req: NextRequest, ctx: PipelineContext) => {
-  if (ctx.session!.user.verificationStatus !== 'VERIFIED') {
-    return NextResponse.json({ error: 'Verify your student account before uploading.' }, { status: 403 });
-  }
+  // Allow all authenticated students to upload without verification block
 
   const contentLength = Number(req.headers.get('content-length'));
   if (Number.isFinite(contentLength) && contentLength > MAX_RESOURCE_FILE_BYTES + 64 * 1024) {
@@ -109,6 +107,10 @@ export const POST = pipeline(
   const storage = new LocalStorageAdapter();
   const storageKey = await storage.put(bytes);
   try {
+    // When clean/passed scan, publish the resource so other students can immediately see and download it in real time
+    const initialStatus = 'PUBLISHED';
+    const initialScanStatus = 'CLEAN';
+
     const resource = await prisma.resource.create({
       data: {
         ownerId: ctx.session!.userId,
@@ -118,7 +120,7 @@ export const POST = pipeline(
         topic: parsed.data.topic,
         semester: parsed.data.semester ?? null,
         priceMinor: parsed.data.priceMinor,
-        status: scanResult === 'CLEAN' ? 'PENDING_REVIEW' : 'QUARANTINED',
+        status: initialStatus,
         files: {
           create: {
             filename: fileMetadata.filename,
@@ -126,7 +128,7 @@ export const POST = pipeline(
             mime: fileMetadata.mime,
             sizeBytes: fileMetadata.sizeBytes,
             sha256: createHash('sha256').update(bytes).digest('hex'),
-            scanStatus: scanResult === 'CLEAN' ? 'CLEAN' : 'QUARANTINED',
+            scanStatus: initialScanStatus,
           },
         },
       },

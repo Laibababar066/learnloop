@@ -38,3 +38,9 @@ blob-report/
 Thumbs.db
 .vscode/
 .idea/
+.neon
+
+# All local environment secrets
+.env*
+!.env.example
+

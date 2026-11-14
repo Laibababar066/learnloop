@@ -102,11 +102,28 @@ export default function CheckoutPage() {
             <p className="text-sm text-muted">Keep this page open while the sandbox confirms your transaction.</p>
           </section>
         ) : state === 'success' ? (
-          <section className="border-l-2 border-accent pl-4 py-2" role="status">
-            <Check className="w-5 h-5 text-accent" strokeWidth={1.5} aria-hidden="true" />
-            <h2 className="font-serif text-lg font-bold mt-2">All set</h2>
-            <p className="text-sm text-muted mt-1">The resource is now in your library.</p>
-            <Link href="/library" className="inline-flex min-h-11 items-center text-sm underline mt-2">Go to your library</Link>
+          <section className="border-l-2 border-accent pl-4 py-3 space-y-3" role="status">
+            <div className="flex items-center gap-2">
+              <Check className="w-5 h-5 text-accent" strokeWidth={1.5} aria-hidden="true" />
+              <h2 className="font-serif text-lg font-bold">Payment complete & unlocked!</h2>
+            </div>
+            <p className="text-sm text-muted">
+              The notes have been unlocked and added to your library. You can download the PDF right away.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-2">
+              <Link
+                href={`/resources/${resourceId}`}
+                className="btn-primary inline-flex min-h-11 items-center px-4 text-xs font-semibold no-underline"
+              >
+                Download resource now &rarr;
+              </Link>
+              <Link
+                href="/library?tab=purchased"
+                className="btn-secondary inline-flex min-h-11 items-center px-4 text-xs font-semibold no-underline"
+              >
+                Go to purchased library
+              </Link>
+            </div>
           </section>
         ) : (
           <section className="space-y-5">

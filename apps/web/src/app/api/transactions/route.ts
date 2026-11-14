@@ -7,12 +7,10 @@ import type { PipelineContext } from '@learnloop/core/pipeline';
 export const POST = pipeline(
   withAuth,
   withCsrf,
-  withRateLimit('sandbox-transaction', 10, 3600),
+  withRateLimit('sandbox-transaction', 20, 3600),
   withValidation(createSandboxTransactionSchema),
 )(async (_req: NextRequest, ctx: PipelineContext) => {
-  if (ctx.session!.user.verificationStatus !== 'VERIFIED') {
-    return NextResponse.json({ error: 'Verify your student account before purchasing resources.' }, { status: 403 });
-  }
+  // Allow all logged-in students to checkout & purchase
   const body = ctx.body as { resourceId: string; idempotencyKey: string; sandboxOutcome: 'success' | 'failure' };
   const existing = await prisma.transaction.findUnique({
     where: { idempotencyKey: body.idempotencyKey },

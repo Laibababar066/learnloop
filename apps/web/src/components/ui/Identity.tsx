@@ -41,13 +41,14 @@ interface UniversityBadgeProps {
   className?: string;
 }
 
-export function UniversityBadge({ university, program, semester, className = '' }: UniversityBadgeProps) {
+export function UniversityBadge({
+  university,
+  program,
+  semester,
+  className = '',
+}: UniversityBadgeProps) {
   const parts = [university, program, semester ? `Sem ${semester}` : null].filter(Boolean);
-  return (
-    <span className={`university-badge ${className}`}>
-      {parts.join(' · ')}
-    </span>
-  );
+  return <span className={`university-badge ${className}`}>{parts.join(' · ')}</span>;
 }
 
 interface VerifiedStampProps {
@@ -82,14 +83,15 @@ interface RatingProps {
 
 export function Rating({ value, count, className = '' }: RatingProps) {
   return (
-    <span className={`inline-flex items-center gap-1 ${className}`} aria-label={`Rating: ${value} out of 5`}>
+    <span
+      className={`inline-flex items-center gap-1 ${className}`}
+      aria-label={`Rating: ${value} out of 5`}
+    >
       <span className="font-semibold tabular-nums text-sm text-ink">{value.toFixed(1)}</span>
       <svg width="14" height="14" viewBox="0 0 16 16" fill="var(--accent)" aria-hidden="true">
         <path d="M8 1.5l1.9 3.8 4.2.6-3 2.9.7 4.2L8 11l-3.8 2-.7-4.2L.5 5.9l4.2-.6z" />
       </svg>
-      {count !== undefined && (
-        <span className="text-xs text-muted tabular-nums">({count})</span>
-      )}
+      {count !== undefined && <span className="text-xs text-muted tabular-nums">({count})</span>}
     </span>
   );
 }

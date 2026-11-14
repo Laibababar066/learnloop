@@ -39,7 +39,7 @@ describe('Environment Validator & Production Secret Guard (SR-29)', () => {
     };
 
     expect(() => validateEnv(rawEnv)).toThrow(
-      /\[CRITICAL SECURITY VIOLATION\] SESSION_SECRET is using a weak or default value in production/
+      /\[CRITICAL SECURITY VIOLATION\] SESSION_SECRET is using a weak or default value in production/,
     );
   });
 

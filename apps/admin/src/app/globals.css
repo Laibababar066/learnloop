@@ -3,14 +3,14 @@
 @tailwind utilities;
 
 :root {
-  --paper: #FAF7F2;
-  --paper-2: #F3EEE4;
-  --ink: #16140F;
-  --muted: #6B655A;
-  --line: #E6E0D5;
-  --accent: #FF6B35;
-  --accent-wash: #FFE3D6;
-  --danger: #C2372B;
+  --paper: #faf7f2;
+  --paper-2: #f3eee4;
+  --ink: #16140f;
+  --muted: #6b655a;
+  --line: #e6e0d5;
+  --accent: #ff6b35;
+  --accent-wash: #ffe3d6;
+  --danger: #c2372b;
 
   --font-fraunces: 'Fraunces', serif;
   --font-instrument: 'Instrument Sans', sans-serif;
@@ -24,7 +24,12 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-fraunces);
   }
 
@@ -36,7 +41,9 @@
 
 .btn-press {
   box-shadow: 2px 2px 0 var(--ink);
-  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
 }
 
 .btn-press:active {

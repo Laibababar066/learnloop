@@ -23,8 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     title: 'LearnLoop · Student Study Network',
-    description:
-      'Verified notes, peer tutoring and academic help across Pakistani universities.',
+    description: 'Verified notes, peer tutoring and academic help across Pakistani universities.',
     siteName: 'LearnLoop',
   },
 };
@@ -38,13 +37,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${fraunces.variable} ${instrumentSans.variable}`}
-    >
-      <body className="bg-paper text-ink font-sans">
-        {children}
-      </body>
+    <html lang="en" className={`${fraunces.variable} ${instrumentSans.variable}`}>
+      <body className="bg-paper text-ink font-sans">{children}</body>
     </html>
   );
 }

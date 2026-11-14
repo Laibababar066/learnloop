@@ -1,4 +1,12 @@
-import { PrismaClient, Role, UserMode, VerificationStatus, ResourceStatus, ScanStatus, HelpRequestStatus } from '@prisma/client';
+import {
+  PrismaClient,
+  Role,
+  UserMode,
+  VerificationStatus,
+  ResourceStatus,
+  ScanStatus,
+  HelpRequestStatus,
+} from '@prisma/client';
 import { hash } from '@node-rs/argon2';
 import crypto from 'crypto';
 
@@ -120,21 +128,41 @@ async function main() {
   const coursesCatalog = [
     { code: 'CS1001', name: 'Programming Fundamentals', aliases: ['PF', 'Intro to Programming'] },
     { code: 'CS1002', name: 'Object Oriented Programming', aliases: ['OOP', 'Object-Oriented'] },
-    { code: 'CS2001', name: 'Data Structures and Algorithms', aliases: ['DSA', 'Data Structures', 'Algo'] },
-    { code: 'CS2002', name: 'Computer Architecture & Assembly', aliases: ['COAL', 'Assembly', 'Architecture'] },
+    {
+      code: 'CS2001',
+      name: 'Data Structures and Algorithms',
+      aliases: ['DSA', 'Data Structures', 'Algo'],
+    },
+    {
+      code: 'CS2002',
+      name: 'Computer Architecture & Assembly',
+      aliases: ['COAL', 'Assembly', 'Architecture'],
+    },
     { code: 'CS2003', name: 'Discrete Mathematics', aliases: ['DM', 'Discrete Structures'] },
     { code: 'CS2004', name: 'Database Systems', aliases: ['DB', 'DBMS', 'Databases', 'SQL'] },
     { code: 'CS3001', name: 'Operating Systems', aliases: ['OS', 'Operating System Concepts'] },
-    { code: 'CS3002', name: 'Design and Analysis of Algorithms', aliases: ['DAA', 'Advanced Algorithms'] },
+    {
+      code: 'CS3002',
+      name: 'Design and Analysis of Algorithms',
+      aliases: ['DAA', 'Advanced Algorithms'],
+    },
     { code: 'CS3003', name: 'Computer Networks', aliases: ['CN', 'Networks'] },
-    { code: 'CS3004', name: 'Theory of Automata', aliases: ['TOA', 'Automata', 'Computation Theory'] },
+    {
+      code: 'CS3004',
+      name: 'Theory of Automata',
+      aliases: ['TOA', 'Automata', 'Computation Theory'],
+    },
     { code: 'CS3005', name: 'Software Engineering', aliases: ['SE', 'Software Design'] },
     { code: 'CS3006', name: 'Artificial Intelligence', aliases: ['AI', 'Intro to AI'] },
     { code: 'CS3007', name: 'Web Technologies', aliases: ['Web Dev', 'Web Tech', 'Full Stack'] },
     { code: 'CS4001', name: 'Machine Learning', aliases: ['ML', 'Machine Learning Concepts'] },
     { code: 'CS4002', name: 'Information Security', aliases: ['InfoSec', 'Cyber Security'] },
     { code: 'CS4003', name: 'Cloud Computing', aliases: ['Cloud', 'Distributed Systems'] },
-    { code: 'CS4004', name: 'Mobile Application Development', aliases: ['Mobile Dev', 'Android', 'Flutter'] },
+    {
+      code: 'CS4004',
+      name: 'Mobile Application Development',
+      aliases: ['Mobile Dev', 'Android', 'Flutter'],
+    },
     { code: 'CS4005', name: 'Compiler Construction', aliases: ['CC', 'Compilers'] },
     { code: 'EE1001', name: 'Digital Logic Design', aliases: ['DLD', 'Logic Design'] },
     { code: 'MT1001', name: 'Calculus & Analytical Geometry', aliases: ['Calculus 1', 'Calc'] },
@@ -475,7 +503,8 @@ async function main() {
       courseCode: 'CS2001',
       uShort: 'FAST-NUCES',
       title: 'Trees & Graphs Complete Exam Summary',
-      description: 'Comprehensive handwritten summaries on AVL trees, Red-Black rotations, Dijkstra, and BFS/DFS with FAST past paper patterns.',
+      description:
+        'Comprehensive handwritten summaries on AVL trees, Red-Black rotations, Dijkstra, and BFS/DFS with FAST past paper patterns.',
       topic: 'Non-Linear Data Structures',
       semester: 3,
       priceMinor: 0, // Free
@@ -486,7 +515,8 @@ async function main() {
       courseCode: 'CS3001',
       uShort: 'NUST',
       title: 'OS Process Synchronization & Deadlocks Cheat Sheet',
-      description: 'Step-by-step solving guide for Producer-Consumer, Dining Philosophers, and Bankers Algorithm with visual traces.',
+      description:
+        'Step-by-step solving guide for Producer-Consumer, Dining Philosophers, and Bankers Algorithm with visual traces.',
       topic: 'Concurrency & Deadlocks',
       semester: 4,
       priceMinor: 25000, // 250 PKR
@@ -497,7 +527,8 @@ async function main() {
       courseCode: 'CS3003',
       uShort: 'GIKI',
       title: 'Subnetting & TCP Sliding Window Visual Walkthrough',
-      description: 'Classless Inter-Domain Routing (CIDR) problem set with step-by-step bit calculations and TCP congestion window graphs.',
+      description:
+        'Classless Inter-Domain Routing (CIDR) problem set with step-by-step bit calculations and TCP congestion window graphs.',
       topic: 'Transport & Network Layer',
       semester: 5,
       priceMinor: 0,
@@ -508,7 +539,8 @@ async function main() {
       courseCode: 'CS2004',
       uShort: 'COMSATS',
       title: 'Database Normalization from 1NF to BCNF (Solved Examples)',
-      description: 'Clean notes on functional dependency closures, candidate keys determination, and lossless join decomposition.',
+      description:
+        'Clean notes on functional dependency closures, candidate keys determination, and lossless join decomposition.',
       topic: 'Relational Design & Normalization',
       semester: 4,
       priceMinor: 15000, // 150 PKR
@@ -519,7 +551,8 @@ async function main() {
       courseCode: 'MT1002',
       uShort: 'LUMS',
       title: 'Eigenvalues, Eigenvectors & SVD Explained with Intuition',
-      description: 'Geometric perspective on matrix diagonalization, PCA decomposition, and orthonormal projections.',
+      description:
+        'Geometric perspective on matrix diagonalization, PCA decomposition, and orthonormal projections.',
       topic: 'Matrix Factorization',
       semester: 2,
       priceMinor: 30000, // 300 PKR
@@ -530,7 +563,8 @@ async function main() {
       courseCode: 'CS1002',
       uShort: 'UET Lahore',
       title: 'Polymorphism & Virtual Functions Memory Layout in C++',
-      description: 'In-depth breakdown of vptr and vtable mechanics, multiple inheritance ambiguities, and abstract interfaces.',
+      description:
+        'In-depth breakdown of vptr and vtable mechanics, multiple inheritance ambiguities, and abstract interfaces.',
       topic: 'Object Oriented Design',
       semester: 2,
       priceMinor: 0,
@@ -541,7 +575,8 @@ async function main() {
       courseCode: 'CS3004',
       uShort: 'IBA Karachi',
       title: 'Pumping Lemma & Turing Machine State Diagrams',
-      description: 'Structured proofs for non-regular and non-context-free languages, with clear step-by-step adversary games.',
+      description:
+        'Structured proofs for non-regular and non-context-free languages, with clear step-by-step adversary games.',
       topic: 'Computation Theory',
       semester: 5,
       priceMinor: 20000,
@@ -552,7 +587,8 @@ async function main() {
       courseCode: 'CS2003',
       uShort: 'ITU',
       title: 'Proof Techniques & Recurrence Relations Handbook',
-      description: 'Mathematical induction, strong induction, pigeonhole principle, and solving recurrences via Master Theorem.',
+      description:
+        'Mathematical induction, strong induction, pigeonhole principle, and solving recurrences via Master Theorem.',
       topic: 'Discrete Math Foundations',
       semester: 3,
       priceMinor: 0,
@@ -563,7 +599,8 @@ async function main() {
       courseCode: 'CS1001',
       uShort: 'FAST-NUCES',
       title: 'Pointer Arithmetic & Dynamic Memory Management in C',
-      description: 'Malloc, calloc, realloc pitfalls, dangling pointers, memory leaks, and 2D dynamic arrays illustrated with diagrams.',
+      description:
+        'Malloc, calloc, realloc pitfalls, dangling pointers, memory leaks, and 2D dynamic arrays illustrated with diagrams.',
       topic: 'C Memory Model',
       semester: 1,
       priceMinor: 0,
@@ -574,7 +611,8 @@ async function main() {
       courseCode: 'CS3005',
       uShort: 'NUST',
       title: 'Design Patterns in Practice: Gang of Four with Code Examples',
-      description: 'Singleton, Factory, Observer, Decorator, and Strategy patterns implemented cleanly with UML diagrams.',
+      description:
+        'Singleton, Factory, Observer, Decorator, and Strategy patterns implemented cleanly with UML diagrams.',
       topic: 'Software Architecture',
       semester: 5,
       priceMinor: 20000,
@@ -585,7 +623,8 @@ async function main() {
       courseCode: 'CS3002',
       uShort: 'NUST',
       title: 'Dynamic Programming Masterclass: 0/1 Knapsack to LCS',
-      description: 'Top-down memoization vs bottom-up tabulation tables for classic DP problems asked in Pakistani university exams.',
+      description:
+        'Top-down memoization vs bottom-up tabulation tables for classic DP problems asked in Pakistani university exams.',
       topic: 'Algorithm Design',
       semester: 5,
       priceMinor: 35000,
@@ -596,7 +635,8 @@ async function main() {
       courseCode: 'CS2002',
       uShort: 'FAST-NUCES',
       title: 'x86 Assembly 32-bit Architecture & Interrupts Guide',
-      description: 'Registers layout, stack frames, calling conventions, and basic screen buffer manipulation.',
+      description:
+        'Registers layout, stack frames, calling conventions, and basic screen buffer manipulation.',
       topic: 'Computer Organization & Assembly',
       semester: 4,
       priceMinor: 0,
@@ -607,7 +647,8 @@ async function main() {
       courseCode: 'CS4002',
       uShort: 'GIKI',
       title: 'Applied Cryptography: RSA, AES & Digital Signatures',
-      description: 'Modular arithmetic basics, RSA key generation, public key encryption, and message authentication codes.',
+      description:
+        'Modular arithmetic basics, RSA key generation, public key encryption, and message authentication codes.',
       topic: 'Network & System Security',
       semester: 6,
       priceMinor: 25000,
@@ -618,7 +659,8 @@ async function main() {
       courseCode: 'MT2002',
       uShort: 'COMSATS',
       title: 'Bayes Theorem & Probability Distributions Quick Reference',
-      description: 'Binomial, Poisson, Normal, and Exponential distributions with standard z-table lookups.',
+      description:
+        'Binomial, Poisson, Normal, and Exponential distributions with standard z-table lookups.',
       topic: 'Probability & Statistics',
       semester: 3,
       priceMinor: 0,
@@ -629,7 +671,8 @@ async function main() {
       courseCode: 'CS4001',
       uShort: 'LUMS',
       title: 'Gradient Descent & Backpropagation from Scratch in NumPy',
-      description: 'Mathematical derivation of loss gradients and chain rule for feedforward neural networks without PyTorch.',
+      description:
+        'Mathematical derivation of loss gradients and chain rule for feedforward neural networks without PyTorch.',
       topic: 'Machine Learning Foundations',
       semester: 7,
       priceMinor: 40000,
@@ -640,7 +683,8 @@ async function main() {
       courseCode: 'EE1001',
       uShort: 'UET Lahore',
       title: 'K-Maps Simplification & Finite State Machines',
-      description: 'Karnaugh maps up to 5 variables, hazard detection, Mealy vs Moore state machines with flip-flop excitations.',
+      description:
+        'Karnaugh maps up to 5 variables, hazard detection, Mealy vs Moore state machines with flip-flop excitations.',
       topic: 'Digital Logic Design',
       semester: 2,
       priceMinor: 0,
@@ -651,7 +695,8 @@ async function main() {
       courseCode: 'CS3007',
       uShort: 'IBA Karachi',
       title: 'Modern REST API Design & JWT Authentication Mechanics',
-      description: 'HTTP status codes, idempotent methods, refresh tokens, cookie security and CORS headers explained.',
+      description:
+        'HTTP status codes, idempotent methods, refresh tokens, cookie security and CORS headers explained.',
       topic: 'Web Development',
       semester: 6,
       priceMinor: 15000,
@@ -673,7 +718,8 @@ async function main() {
       courseCode: 'CS2001',
       uShort: 'FAST-NUCES',
       title: 'Hash Tables, Collision Resolution & Bloom Filters',
-      description: 'Chaining vs open addressing (linear probing, quadratic probing, double hashing) and load factor analysis.',
+      description:
+        'Chaining vs open addressing (linear probing, quadratic probing, double hashing) and load factor analysis.',
       topic: 'Hashing',
       semester: 3,
       priceMinor: 10000,
@@ -684,10 +730,35 @@ async function main() {
       courseCode: 'CS4003',
       uShort: 'NUST',
       title: 'CAP Theorem, Consensus & Raft Overview',
-      description: 'Consistency, Availability, Partition tolerance trade-offs and leader election in distributed systems.',
+      description:
+        'Consistency, Availability, Partition tolerance trade-offs and leader election in distributed systems.',
       topic: 'Distributed Systems',
       semester: 7,
       priceMinor: 25000,
+      status: ResourceStatus.PUBLISHED,
+    },
+    // SR-10 / SR-08 Test Payloads:
+    {
+      ownerEmail: 'ayesha.khan@nu.edu.pk',
+      courseCode: 'CS2001',
+      uShort: 'FAST-NUCES',
+      title: "<script>alert('XSS-DRAFT')</script>",
+      description: '"><img src=x onerror=alert(1)> Draft payload for security verification',
+      topic: 'Security Test',
+      semester: 3,
+      priceMinor: 0,
+      status: ResourceStatus.DRAFT, // Must not be visible to unauthenticated or non-owners
+    },
+    {
+      ownerEmail: 'ali.raza@nust.edu.pk',
+      courseCode: 'CS3001',
+      uShort: 'NUST',
+      title: '<b>HTML in Title Test</b> & "quotes"',
+      description:
+        '<iframe src="javascript:alert(1)"></iframe> Description with potential XSS tags',
+      topic: 'XSS Encoding Test',
+      semester: 4,
+      priceMinor: 0,
       status: ResourceStatus.PUBLISHED,
     },
   ];
@@ -726,6 +797,50 @@ async function main() {
     });
   }
 
+  // 8B. Seed Saved Resources for demo users
+  const ayeshaId = studentUserMap.get('ayesha.khan@nu.edu.pk');
+  const aliId = studentUserMap.get('ali.raza@nust.edu.pk');
+  const publishedResources = await prisma.resource.findMany({
+    where: { status: ResourceStatus.PUBLISHED },
+    take: 4,
+  });
+
+  if (ayeshaId && publishedResources.length >= 2) {
+    for (const res of publishedResources.slice(0, 2)) {
+      await prisma.savedResource.upsert({
+        where: {
+          userId_resourceId: {
+            userId: ayeshaId,
+            resourceId: res.id,
+          },
+        },
+        update: {},
+        create: {
+          userId: ayeshaId,
+          resourceId: res.id,
+        },
+      });
+    }
+  }
+
+  if (aliId && publishedResources.length >= 4) {
+    for (const res of publishedResources.slice(2, 4)) {
+      await prisma.savedResource.upsert({
+        where: {
+          userId_resourceId: {
+            userId: aliId,
+            resourceId: res.id,
+          },
+        },
+        update: {},
+        create: {
+          userId: aliId,
+          resourceId: res.id,
+        },
+      });
+    }
+  }
+
   // 9. 8 Realistic Help Requests
   const helpRequestsData = [
     {
@@ -733,7 +848,8 @@ async function main() {
       courseCode: 'CS2001',
       uShort: 'FAST-NUCES',
       title: 'Help debugging Red-Black Tree rotation double-black case',
-      details: 'Working on FAST CS2001 assignment 3. Having trouble identifying when sibling is black with black children in deletion. Need someone to review my logic.',
+      details:
+        'Working on FAST CS2001 assignment 3. Having trouble identifying when sibling is black with black children in deletion. Need someone to review my logic.',
       status: HelpRequestStatus.OPEN,
     },
     {
@@ -741,7 +857,8 @@ async function main() {
       courseCode: 'CS3001',
       uShort: 'COMSATS',
       title: 'Confusion about Multi-level Feedback Queue (MLFQ) priority boosting',
-      details: 'Exam in 3 days. Need a quick explanation on how MLFQ prevents starvation of CPU-bound processes when I/O-bound jobs keep arriving.',
+      details:
+        'Exam in 3 days. Need a quick explanation on how MLFQ prevents starvation of CPU-bound processes when I/O-bound jobs keep arriving.',
       status: HelpRequestStatus.HAS_RESPONSES,
     },
     {
@@ -749,7 +866,8 @@ async function main() {
       courseCode: 'CS2004',
       uShort: 'UET Lahore',
       title: 'Need help optimizing complex SQL query with multiple joins and grouping',
-      details: 'My query is taking over 4 seconds on a test dataset. Need guidance on composite index creation and checking EXPLAIN output.',
+      details:
+        'My query is taking over 4 seconds on a test dataset. Need guidance on composite index creation and checking EXPLAIN output.',
       status: HelpRequestStatus.OPEN,
     },
     {
@@ -757,7 +875,8 @@ async function main() {
       courseCode: 'CS2003',
       uShort: 'FAST-NUCES',
       title: 'Stuck on Strong Induction proof for binary tree vertex relations',
-      details: 'Trying to prove that a full binary tree with n internal vertices has n+1 leaves. Base cases are clear, but inductive step gets messy.',
+      details:
+        'Trying to prove that a full binary tree with n internal vertices has n+1 leaves. Base cases are clear, but inductive step gets messy.',
       status: HelpRequestStatus.OPEN,
     },
     {
@@ -765,7 +884,8 @@ async function main() {
       courseCode: 'CS3003',
       uShort: 'NUST',
       title: 'Wireshark packet capture analysis: 3-way handshake reset flags',
-      details: 'Looking at packet captures where client sends SYN and server responds with RST,ACK. Want to understand common causes in firewall settings.',
+      details:
+        'Looking at packet captures where client sends SYN and server responds with RST,ACK. Want to understand common causes in firewall settings.',
       status: HelpRequestStatus.OPEN,
     },
     {
@@ -773,7 +893,8 @@ async function main() {
       courseCode: 'CS1001',
       uShort: 'COMSATS',
       title: 'Beginner question: Segmentation fault when returning local array pointer',
-      details: 'Getting undefined values when returning pointer from function in C. How does stack frame allocation affect local pointers?',
+      details:
+        'Getting undefined values when returning pointer from function in C. How does stack frame allocation affect local pointers?',
       status: HelpRequestStatus.OPEN,
     },
     {
@@ -781,7 +902,8 @@ async function main() {
       courseCode: 'MT1001',
       uShort: 'LUMS',
       title: 'Epsilon-Delta definition of limits: conceptual walkthrough',
-      details: 'Freshman finding epsilon-delta proofs completely counter-intuitive. Looking for a tutor or senior student to break it down.',
+      details:
+        'Freshman finding epsilon-delta proofs completely counter-intuitive. Looking for a tutor or senior student to break it down.',
       status: HelpRequestStatus.OPEN,
     },
     {
@@ -789,7 +911,8 @@ async function main() {
       courseCode: 'CS4002',
       uShort: 'GIKI',
       title: 'Diffie-Hellman Key Exchange Man-in-the-Middle demonstration',
-      details: 'Preparing a presentation on why unauthenticated DH exchange is vulnerable. Want to confirm my interceptor calculation script.',
+      details:
+        'Preparing a presentation on why unauthenticated DH exchange is vulnerable. Want to confirm my interceptor calculation script.',
       status: HelpRequestStatus.COMPLETED,
     },
   ];
@@ -811,7 +934,10 @@ async function main() {
   }
 
   // 10. Initial Genesis Audit Log Entry with Cryptographic Hash Chain
-  const genesisHash = crypto.createHash('sha256').update('GENESIS_BLOCK_LEARNLOOP_AUDIT_LOG').digest('hex');
+  const genesisHash = crypto
+    .createHash('sha256')
+    .update('GENESIS_BLOCK_LEARNLOOP_AUDIT_LOG')
+    .digest('hex');
   const firstActionHash = crypto
     .createHash('sha256')
     .update(`1:${genesisHash}:DATABASE_INITIALIZED:SYSTEM`)

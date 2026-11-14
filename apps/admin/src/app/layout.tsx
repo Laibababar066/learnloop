@@ -16,7 +16,8 @@ const instrument = Instrument_Sans({
 
 export const metadata: Metadata = {
   title: 'LearnLoop · Admin & Moderation Console',
-  description: 'Administrative portal for university student verification, content moderation, and audit compliance.',
+  description:
+    'Administrative portal for university student verification, content moderation, and audit compliance.',
 };
 
 export const viewport: Viewport = {
@@ -24,11 +25,7 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${instrument.variable}`}>
       <body className="min-h-screen bg-paper text-ink flex flex-col font-sans selection:bg-accent-wash selection:text-ink">

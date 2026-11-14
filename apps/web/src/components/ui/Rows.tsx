@@ -182,7 +182,9 @@ export function HelpRequestRow({
       <div className="shrink-0 flex flex-col items-end gap-1">
         <Chip variant={chipVariant}>{STATUS_LABELS[status] ?? status}</Chip>
         {responseCount !== undefined && responseCount > 0 && (
-          <span className="text-xs text-muted tabular-nums">{responseCount} response{responseCount !== 1 ? 's' : ''}</span>
+          <span className="text-xs text-muted tabular-nums">
+            {responseCount} response{responseCount !== 1 ? 's' : ''}
+          </span>
         )}
       </div>
     </Wrapper>

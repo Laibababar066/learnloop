@@ -31,7 +31,6 @@ export default function DesignPage() {
   return (
     <div className="min-h-screen bg-paper">
       <div className="max-w-wide mx-auto px-4 py-12 space-y-16">
-
         {/* Header */}
         <div>
           <h1 className="font-serif text-ink" style={{ fontSize: 'var(--text-4xl)' }}>
@@ -42,7 +41,11 @@ export default function DesignPage() {
 
         {/* ——— Color Tokens ——— */}
         <section aria-labelledby="colors-heading">
-          <h2 id="colors-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="colors-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Color Tokens
           </h2>
           <div className="flex flex-wrap gap-3">
@@ -71,7 +74,11 @@ export default function DesignPage() {
 
         {/* ——— Type Scale ——— */}
         <section aria-labelledby="type-heading">
-          <h2 id="type-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="type-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Type Scale
           </h2>
           <div className="space-y-3 border border-line rounded p-4 bg-paper-2">
@@ -104,35 +111,73 @@ export default function DesignPage() {
 
         {/* ——— Buttons ——— */}
         <section aria-labelledby="buttons-heading">
-          <h2 id="buttons-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="buttons-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Buttons
           </h2>
           <div className="flex flex-wrap gap-3 items-center">
-            <Button variant="primary" id="btn-primary-demo">Primary</Button>
-            <Button variant="secondary" id="btn-secondary-demo">Secondary</Button>
-            <Button variant="ghost" id="btn-ghost-demo">Ghost</Button>
-            <Button variant="destructive" id="btn-destructive-demo">Destructive</Button>
-            <Button variant="primary" isLoading id="btn-loading-demo">Loading</Button>
-            <Button variant="primary" disabled id="btn-disabled-demo">Disabled</Button>
+            <Button variant="primary" id="btn-primary-demo">
+              Primary
+            </Button>
+            <Button variant="secondary" id="btn-secondary-demo">
+              Secondary
+            </Button>
+            <Button variant="ghost" id="btn-ghost-demo">
+              Ghost
+            </Button>
+            <Button variant="destructive" id="btn-destructive-demo">
+              Destructive
+            </Button>
+            <Button variant="primary" isLoading id="btn-loading-demo">
+              Loading
+            </Button>
+            <Button variant="primary" disabled id="btn-disabled-demo">
+              Disabled
+            </Button>
           </div>
         </section>
 
         {/* ——— Inputs ——— */}
         <section aria-labelledby="inputs-heading">
-          <h2 id="inputs-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="inputs-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Inputs
           </h2>
           <div className="grid md:grid-cols-2 gap-6 max-w-content">
             <Input label="Email address" placeholder="ayesha@nu.edu.pk" id="design-email" />
-            <Input label="Email (error state)" error="That email is already in use." placeholder="ali@nust.edu.pk" id="design-email-error" />
-            <Input label="With hint" hint="We'll use this to verify your university." placeholder="Student ID" id="design-with-hint" />
-            <Textarea label="Describe your request" placeholder="I need help with red-black tree insertion…" id="design-textarea" />
+            <Input
+              label="Email (error state)"
+              error="That email is already in use."
+              placeholder="ali@nust.edu.pk"
+              id="design-email-error"
+            />
+            <Input
+              label="With hint"
+              hint="We'll use this to verify your university."
+              placeholder="Student ID"
+              id="design-with-hint"
+            />
+            <Textarea
+              label="Describe your request"
+              placeholder="I need help with red-black tree insertion…"
+              id="design-textarea"
+            />
           </div>
         </section>
 
         {/* ——— Chips & Badges ——— */}
         <section aria-labelledby="chips-heading">
-          <h2 id="chips-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="chips-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Chips & Badges
           </h2>
           <div className="flex flex-wrap gap-3 items-center">
@@ -159,7 +204,11 @@ export default function DesignPage() {
 
         {/* ——— Segmented Tabs ——— */}
         <section aria-labelledby="tabs-heading">
-          <h2 id="tabs-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="tabs-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Segmented Tabs
           </h2>
           <SegmentedTabs
@@ -174,7 +223,11 @@ export default function DesignPage() {
 
         {/* ——— Resource Rows ——— */}
         <section aria-labelledby="rows-heading">
-          <h2 id="rows-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="rows-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Resource / Tutor / Help Rows
           </h2>
           <div className="border border-line rounded">
@@ -222,7 +275,11 @@ export default function DesignPage() {
 
         {/* ——— Skeletons ——— */}
         <section aria-labelledby="skeleton-heading">
-          <h2 id="skeleton-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="skeleton-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Skeleton Loaders
           </h2>
           <div className="border border-line rounded">
@@ -234,7 +291,11 @@ export default function DesignPage() {
 
         {/* ——— The Loop SVG ——— */}
         <section aria-labelledby="loop-heading">
-          <h2 id="loop-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="loop-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             The Loop
           </h2>
           <div className="space-y-6">
@@ -244,7 +305,13 @@ export default function DesignPage() {
             </div>
             <div>
               <p className="text-sm text-muted mb-2">Progress (50%)</p>
-              <LoopLine variant="progress" progress={0.5} width={320} height={32} color="var(--accent)" />
+              <LoopLine
+                variant="progress"
+                progress={0.5}
+                width={320}
+                height={32}
+                color="var(--accent)"
+              />
             </div>
             <div>
               <p className="text-sm text-muted mb-2">Doodle variant</p>
@@ -252,33 +319,43 @@ export default function DesignPage() {
             </div>
             <div>
               <p className="text-sm text-muted mb-2">Step progress indicator</p>
-              <StepLoop
-                steps={['Info', 'Upload', 'Pricing', 'Publish']}
-                currentStep={2}
-              />
+              <StepLoop steps={['Info', 'Upload', 'Pricing', 'Publish']} currentStep={2} />
             </div>
           </div>
         </section>
 
         {/* ——— Highlighted Word ——— */}
         <section aria-labelledby="highlight-heading">
-          <h2 id="highlight-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="highlight-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Highlight + Pencil Link
           </h2>
-          <p className="text-ink" style={{ fontSize: 'var(--text-3xl)', fontFamily: 'var(--font-serif)' }}>
+          <p
+            className="text-ink"
+            style={{ fontSize: 'var(--text-3xl)', fontFamily: 'var(--font-serif)' }}
+          >
             Learn from anywhere. <HighlightWord>Share</HighlightWord> what you know.
           </p>
         </section>
 
         {/* ——— Empty States ——— */}
         <section aria-labelledby="empty-heading">
-          <h2 id="empty-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="empty-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             Empty States (6 variants)
           </h2>
           <div className="grid md:grid-cols-2 gap-6">
             {(['library', 'search', 'messages', 'help', 'forbidden', 'error'] as const).map((v) => (
               <div key={v} className="border border-line rounded bg-paper-2">
-                <p className="text-xs text-muted px-4 pt-3 uppercase tracking-wider font-semibold">{v}</p>
+                <p className="text-xs text-muted px-4 pt-3 uppercase tracking-wider font-semibold">
+                  {v}
+                </p>
                 <EmptyState
                   variant={v}
                   action={
@@ -294,12 +371,19 @@ export default function DesignPage() {
 
         {/* ——— UX Lifecycle States ——— */}
         <section aria-labelledby="lifecycle-heading">
-          <h2 id="lifecycle-heading" className="font-serif text-ink mb-4" style={{ fontSize: 'var(--text-2xl)' }}>
+          <h2
+            id="lifecycle-heading"
+            className="font-serif text-ink mb-4"
+            style={{ fontSize: 'var(--text-2xl)' }}
+          >
             UX Lifecycle States
           </h2>
           <div className="flex flex-wrap gap-3">
             {['Open', 'Has responses', 'Accepted / In progress', 'Completed', 'Closed'].map((s) => (
-              <Chip key={s} variant={s.startsWith('Has') || s.startsWith('Acc') ? 'accent' : 'default'}>
+              <Chip
+                key={s}
+                variant={s.startsWith('Has') || s.startsWith('Acc') ? 'accent' : 'default'}
+              >
                 {s}
               </Chip>
             ))}
@@ -311,7 +395,6 @@ export default function DesignPage() {
             <Chip>Report submitted</Chip>
           </div>
         </section>
-
       </div>
     </div>
   );

@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Laptop, LogOut, RotateCw, ShieldCheck, Trash2 } from 'lucide-react';
+import { Laptop, LogOut, RotateCw, ShieldCheck, Trash2, Upload, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/context/auth-context';
-import { Avatar, Button, EmptyState, Input, VerifiedStamp } from '@/components/ui';
+import { Avatar, Button, EmptyState, Input, Textarea, VerifiedStamp } from '@/components/ui';
 
 interface SessionItem {
   id: string;
@@ -14,6 +14,13 @@ interface SessionItem {
   lastActiveAt: string;
   createdAt: string;
   isCurrent: boolean;
+}
+
+interface CourseOption {
+  id: string;
+  name: string;
+  code: string;
+  university: { shortName: string };
 }
 
 export default function ProfilePage() {
@@ -29,6 +36,14 @@ export default function ProfilePage() {
   const [privacyBusy, setPrivacyBusy] = useState(false);
   const [privacyError, setPrivacyError] = useState('');
   const [privacyNotice, setPrivacyNotice] = useState('');
+
+  // Upload notes modal/form state
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [courses, setCourses] = useState<CourseOption[]>([]);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [uploadSuccess, setUploadSuccess] = useState('');
+  const [uploadedResourceId, setUploadedResourceId] = useState<string | null>(null);
 
   const loadSessions = useCallback(async () => {
     setLoadingSessions(true);
@@ -49,6 +64,50 @@ export default function ProfilePage() {
     if (!authLoading && user) void loadSessions();
     else if (!authLoading) setLoadingSessions(false);
   }, [authLoading, user, loadSessions]);
+
+  useEffect(() => {
+    if (!user) return;
+    fetch('/api/courses')
+      .then(async (res) => {
+        if (!res.ok) throw new Error('Could not load course choices');
+        return res.json();
+      })
+      .then((data) => {
+        if (Array.isArray(data.courses)) setCourses(data.courses);
+      })
+      .catch(() => {});
+  }, [user]);
+
+  async function submitUpload(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setUploadError('');
+    setUploadSuccess('');
+    setIsUploading(true);
+
+    const form = new FormData(event.currentTarget);
+    const pricePkr = Number(form.get('pricePkr') ?? 0);
+    form.delete('pricePkr');
+    form.set('priceMinor', String(Math.round(pricePkr * 100)));
+
+    try {
+      const response = await fetch('/api/resources/upload', {
+        method: 'POST',
+        headers: { 'x-csrf-token': csrfToken },
+        credentials: 'include',
+        body: form,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'Your notes could not be uploaded.');
+
+      setUploadSuccess('Your notes have been uploaded and published in real time! Other students can view and download them now.');
+      setUploadedResourceId(data.resource?.id ?? null);
+      event.currentTarget.reset();
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : 'Your notes could not be uploaded.');
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   async function revokeSession(id: string) {
     setRevokingId(id);
@@ -144,8 +203,119 @@ export default function ProfilePage() {
             <span className="text-xs text-muted">{user.role.toLowerCase()}</span>
           </div>
         </div>
-        <Link href="/onboarding" className="inline-flex min-h-11 items-center text-sm underline">Edit study details</Link>
+        <div className="flex flex-wrap sm:flex-col items-start sm:items-end gap-2">
+          <button
+            type="button"
+            onClick={() => setUploadOpen(!uploadOpen)}
+            className="btn-primary inline-flex min-h-10 items-center gap-1.5 px-3 py-1.5 text-xs font-semibold no-underline"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            {uploadOpen ? 'Close upload' : 'Upload notes'}
+          </button>
+          <Link href="/onboarding" className="inline-flex min-h-8 items-center text-xs text-muted underline hover:text-ink">Edit study details</Link>
+        </div>
       </section>
+
+      {/* Upload Notes Direct Section in Profile */}
+      {uploadOpen && (
+        <section className="p-5 border border-line rounded-lg bg-paper-2/40 space-y-4">
+          <div className="flex items-start justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-lg font-bold text-ink">Upload your notes or resources</h2>
+              <p className="text-xs text-muted mt-1">
+                Upload course notes, cheat sheets, or assignment guides in PDF format. Once uploaded, they become immediately discoverable and downloadable by other students!
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setUploadOpen(false)}
+              className="text-muted hover:text-ink text-xs underline font-medium"
+            >
+              Cancel
+            </button>
+          </div>
+
+          {uploadSuccess && (
+            <div className="p-3 bg-accent-wash text-ink text-xs rounded border border-line flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-accent shrink-0" />
+              <div className="flex-1">
+                <p className="font-medium">{uploadSuccess}</p>
+                {uploadedResourceId && (
+                  <Link
+                    href={`/resources/${uploadedResourceId}`}
+                    className="inline-block mt-1 font-semibold text-accent underline"
+                  >
+                    View uploaded resource →
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+
+          {uploadError && <p className="text-xs text-danger" role="alert">{uploadError}</p>}
+
+          <form onSubmit={submitUpload} className="space-y-4 pt-1">
+            <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
+              Course
+              <select name="courseId" required className="input min-h-[44px] text-xs" defaultValue="">
+                <option value="" disabled>Choose the matching course</option>
+                {courses.map((course) => (
+                  <option key={course.id} value={course.id}>
+                    {course.university.shortName} · {course.code} · {course.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <Input label="Title" name="title" required minLength={5} maxLength={120} placeholder="e.g. Trees and Graphs Complete Exam Summary" />
+            <Textarea label="What is it about?" name="description" maxLength={2000} placeholder="Short description of topics covered, exam tips, etc." />
+            <Input label="Topic" name="topic" required minLength={2} maxLength={60} placeholder="e.g. Data Structures, Algorithms" />
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
+                Semester
+                <select name="semester" className="input min-h-[44px] text-xs" defaultValue="">
+                  <option value="">Any semester</option>
+                  {Array.from({ length: 8 }, (_, index) => index + 1).map((semester) => (
+                    <option key={semester} value={semester}>Semester {semester}</option>
+                  ))}
+                </select>
+              </label>
+              <Input
+                label="Price (PKR)"
+                name="pricePkr"
+                type="number"
+                min="0"
+                max="10000"
+                step="0.01"
+                defaultValue="0"
+                required
+                hint="Set 0 for free download"
+              />
+            </div>
+
+            <label className="flex flex-col gap-1 text-xs font-semibold text-ink">
+              PDF file
+              <input
+                name="file"
+                type="file"
+                accept="application/pdf,.pdf"
+                required
+                className="input min-h-[44px] text-xs"
+              />
+            </label>
+
+            <div className="flex items-center gap-3 pt-2">
+              <Button type="submit" isLoading={isUploading} className="text-xs">
+                Upload and publish
+              </Button>
+              <Button type="button" variant="ghost" onClick={() => setUploadOpen(false)} className="text-xs">
+                Close
+              </Button>
+            </div>
+          </form>
+        </section>
+      )}
 
       {user.verificationStatus !== 'VERIFIED' && (
         <section className="flex items-start gap-3 border-l-2 border-accent pl-4 py-2">

@@ -20,7 +20,9 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   DATABASE_URL: z.string().url(),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET must be at least 32 characters long'),
-  FILE_SIGNING_SECRET: z.string().min(32, 'FILE_SIGNING_SECRET must be at least 32 characters long'),
+  FILE_SIGNING_SECRET: z
+    .string()
+    .min(32, 'FILE_SIGNING_SECRET must be at least 32 characters long'),
   APP_PORT: z.coerce.number().default(3000),
   APP_ORIGIN: z.string().url().default('http://localhost:3000'),
   ADMIN_PORT: z.coerce.number().default(3001),
@@ -45,7 +47,9 @@ export function validateEnv(rawEnv: Record<string, string | undefined> = process
   const result = envSchema.safeParse(rawEnv);
 
   if (!result.success) {
-    const errorDetails = result.error.errors.map((e) => `${e.path.join('.')}: ${e.message}`).join('\n');
+    const errorDetails = result.error.errors
+      .map((e) => `${e.path.join('.')}: ${e.message}`)
+      .join('\n');
     throw new Error(`[CRITICAL] Environment validation failed:\n${errorDetails}`);
   }
 
@@ -63,7 +67,7 @@ export function validateEnv(rawEnv: Record<string, string | undefined> = process
       const hasWeakPattern = WEAK_SECRET_PATTERNS.some((pattern) => lower.includes(pattern));
       if (hasWeakPattern || secret.value.length < 32) {
         throw new Error(
-          `[CRITICAL SECURITY VIOLATION] ${secret.name} is using a weak or default value in production. LearnLoop will not boot.`
+          `[CRITICAL SECURITY VIOLATION] ${secret.name} is using a weak or default value in production. LearnLoop will not boot.`,
         );
       }
     }

@@ -1,18 +1,22 @@
 # LearnLoop: project rules (read this every session)
 
 ## Why this project exists
+
 Pakistani university students share notes and find help through WhatsApp groups, Facebook pages and photocopy shops. Problems: good notes get buried in chat history; students only see their own university's material (a FAST student never finds a great NUST or GIKI DSA resource); paid notes/tutoring happen through screenshots and bank transfers with frequent scams and no reviews; files are passed around with no scanning or ownership; nobody can tell a real student from a fake account.
 LearnLoop is a trusted, cross-university layer: verified students, searchable resources, safe file sharing, accountable tutoring.
 
 ## Grading context
+
 Graded on (a) a working system and (b) EVIDENCE that security was added progressively, phase by phase. Evidence matters as much as features. Never skip evidence.
 
 ## Core loop and scope
+
 Ask -> Learn -> Share -> Teach. One account can learn AND contribute. No separate buyer/seller accounts (a "Learning / Teaching" mode switch only).
 MVP: verified student accounts; resource library (upload, review, search across universities, preview, get); help requests (post, respond, accept, private chat, complete, review); tutor profiles and session requests; reporting; separate admin/moderation app.
 Out of MVP: real payment gateway (build a simulated sandbox with a real state machine), study groups, gamification, feeds, AI features.
 
 ## Stack (fixed, do not change without asking)
+
 - Monorepo, pnpm workspaces: `apps/web` (student app, port 3000), `apps/admin` (admin app, port 3001, separate cookie name and origin), `packages/core` (db client, auth, policies, validation, audit, ledger, file pipeline shared by both apps).
 - Next.js (App Router) + TypeScript strict, Tailwind CSS, PostgreSQL + Prisma, zod for validation, @node-rs/argon2 for hashing, Vitest for unit/integration tests, Playwright for a few end-to-end and security tests.
 - Docker Compose for Postgres and MailHog (dev email/OTP inbox). Optional ClamAV container behind a scan interface.
@@ -20,11 +24,13 @@ Out of MVP: real payment gateway (build a simulated sandbox with a real state ma
 - Sessions: our own DB-backed sessions in cookies (no JWT in localStorage). Files: stored on local disk outside any public directory behind a StorageAdapter interface.
 
 ## Users (design every screen around one of these finishing one task)
+
 - Ayesha, 3rd-year FAST student on her phone at 11pm, exam in two days, needs a good Trees/Graphs summary now.
 - Ali, NUST senior, wants to earn by tutoring Python/DSA and needs people to trust him.
 - Moderator, reviews flagged uploads and reports.
 
 ## Product and UX rules
+
 - MOBILE-FIRST at 360px, then tablet and desktop. Must be usable on slow 4G: initial JS under 150 KB per route, lazy images, skeleton loaders, no video, fonts self-hosted via next/font with subsetting.
 - Top-level navigation only: Home, Explore, Help, Messages, Profile. On mobile it is a bottom tab bar; on desktop a slim top bar. Explore contains Notes, Tutors, Skills as segmented tabs.
 - Home answers "What do you need today?" with 4 actions (Find notes, Find a tutor, Ask for help, Explore skills), then max 3 recommended items and max 3 open help requests. No stats, no feed, no charts.
@@ -34,7 +40,9 @@ Out of MVP: real payment gateway (build a simulated sandbox with a real state ma
 - Microcopy: short, human, second person. Light Urdu/English flavor only where natural ("Kya chahiye aaj?", "Sab theek hai, ho gaya."). Never forced, never on error or security messages.
 
 ## Visual language (concrete decisions, follow exactly)
+
 Concept: a well-used campus notebook. NOT a SaaS dashboard.
+
 - Palette (CSS variables, no other colors): paper `#FAF7F2`, paper-2 `#F3EEE4`, ink `#16140F`, muted `#6B655A`, line `#E6E0D5`, accent marker-orange `#FF6B35`, accent-wash `#FFE3D6`, danger `#C2372B`. Accent only for: primary CTA, active state, the Verified stamp, the loop line highlight. Success is ink plus an accent tick, not green.
 - Type: exactly two families. Headlines: Fraunces (variable, use the softer optical settings sparingly). UI/body: Instrument Sans. Numbers use tabular figures. Banned: Inter, Poppins, Space Grotesk, any bubbly rounded font.
 - Shape: 8px max radius, 1px `line` borders, no blur shadows, no glassmorphism, no gradients. The ONLY shadow allowed is the "press" shadow on primary buttons: `2px 2px 0 ink` that collapses to 0 on press with a 1px translate.
@@ -46,6 +54,7 @@ Concept: a well-used campus notebook. NOT a SaaS dashboard.
 - Accessibility: WCAG AA contrast, 44px touch targets, visible focus ring (2px ink, 2px offset), labels on every input, keyboard-usable flows, semantic HTML.
 
 ## Security requirements (each needs: threat, code location, test, status)
+
 SR-01 Passwords hashed with Argon2id, min length and breach-list-lite check
 SR-02 Email OTP verification (OTP stored hashed, 10 min expiry, 5 attempts max, single use)
 SR-03 Rate limiting and account lockout (per IP and per account, progressive)
@@ -80,15 +89,17 @@ SR-31 Enumeration resistance (same response and timing for known/unknown emails 
 SR-32 Student verification: university-domain email OTP, with manual review fallback for other cases
 
 ## Evidence deliverables (kept in /docs/security, updated at the END of every chunk)
+
 - threat-model.md: data-flow diagram (mermaid), trust boundaries, STRIDE table
 - abuse-cases.md: misuse cases per feature
 - requirements-traceability.md: table SR-ID | threat | code path | test path | status (Planned/Implemented/Verified)
 - security-changelog.md: per chunk, what was hardened and why, with before/after
 - manual-test-log.md: per chunk, manual attacks tried and results
 - tool-output/: dependency audit and static analysis output per chunk
-Every SR marked Verified must have a passing automated test that actually attacks the control (not a test that only checks the happy path).
+  Every SR marked Verified must have a passing automated test that actually attacks the control (not a test that only checks the happy path).
 
 ## Working rules
+
 1. Follow the chunk you were given. Never skip ahead. If ambiguous, write the assumption in STATE.md and continue.
 2. Read AGENTS.md and STATE.md at the start of EVERY session. Trust STATE.md over your memory.
 3. Work in small commits. Conventional commit messages.
@@ -98,4 +109,5 @@ Every SR marked Verified must have a passing automated test that actually attack
 7. Seed data must be realistic and honest (real course names such as Data Structures, Operating Systems; plausible titles). No fake statistics or inflated ratings.
 
 ## Definition of done (whole project)
+
 Runs with one command. Every SR traces to a passing test. UI is consistent across screens and looks designed, not templated. Demo script exists.

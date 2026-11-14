@@ -6,18 +6,16 @@ interface SkeletonProps {
 import * as React from 'react';
 
 export function Skeleton({ className = '', style }: SkeletonProps) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`skeleton block ${className}`}
-      style={style}
-    />
-  );
+  return <span aria-hidden="true" className={`skeleton block ${className}`} style={style} />;
 }
 
 export function ResourceRowSkeleton() {
   return (
-    <div className="ruled-row flex items-start justify-between gap-3" aria-busy="true" aria-label="Loading…">
+    <div
+      className="ruled-row flex items-start justify-between gap-3"
+      aria-busy="true"
+      aria-label="Loading…"
+    >
       <div className="flex-1 space-y-2">
         <Skeleton className="h-3 w-28" />
         <Skeleton className="h-4 w-3/4" />
