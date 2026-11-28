@@ -55,7 +55,23 @@ export function validateCsrfHeaders({
     };
   }
 
-  const isOriginAllowed = allowedOrigins.some((allowed) => targetHeader.startsWith(allowed));
+  let targetUrl: URL;
+  try {
+    targetUrl = new URL(targetHeader);
+  } catch {
+    return {
+      isValid: false,
+      error: 'CSRF verification failed: malformed Origin/Referer header.',
+    };
+  }
+
+  const isOriginAllowed = allowedOrigins.some((allowed) => {
+    try {
+      return targetUrl.origin === new URL(allowed).origin;
+    } catch {
+      return false;
+    }
+  });
 
   if (!isOriginAllowed) {
     return {

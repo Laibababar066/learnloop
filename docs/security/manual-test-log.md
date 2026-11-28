@@ -139,3 +139,39 @@
 - **Observed Result**: `packages/core/src/storage/signed-download.test.ts` passed. Download route entitlement rechecks are implemented but do not yet have route-level tests.
 - **Result**: PASS (token primitive; route authorization unverified).
 
+---
+
+## Final Activity 8: Completion and Security Validation
+
+### Test 1: Exact CSRF Origin and Deceptive Prefix (SR-06)
+
+- **Method**: Submitted missing, malformed, exact, and prefix-sharing origins to `validateCsrfHeaders`; generated and tampered with session-bound HMAC CSRF tokens.
+- **Expected Result**: Missing/malformed/deceptive origins and mismatched/tampered tokens are rejected; exact origin and matching token are accepted.
+- **Observed Result**: The expanded `tests/security/headers.test.ts` suite passed all CSRF cases.
+- **Result**: PASS.
+
+### Test 2: Malicious Upload and Active Content (SR-13)
+
+- **Method**: Submitted double-extension executable, encrypted PDF marker and JavaScript PDF marker to `validatePdfUpload`.
+- **Expected Result**: Every probe throws `UploadValidationError` and no storage operation occurs.
+- **Observed Result**: All three probes passed and the valid PDF fixture passed in `tests/security/headers.test.ts`.
+- **Result**: PASS.
+
+### Test 3: Security Header Regression (SR-10, SR-12)
+
+- **Method**: Ran CSP/frame/MIME/referrer/permissions/DNS-prefetch header assertions.
+- **Expected Result**: `DENY`, `nosniff`, strict CSP and restrictive permissions remain present.
+- **Observed Result**: All 15 tests in `tests/security/headers.test.ts` passed.
+- **Result**: PASS.
+
+### Test 4: WSES Dashboard Calculation (Activity 5)
+
+- **Method**: Calculated the 32 SR statuses with weighted status scores and ranked components by descending weighted score.
+- **Expected Result**: Total score remains between 0 and 100, 32 requirements are counted, and component ranking is descending.
+- **Observed Result**: Automated calculation returned 80/100; `packages/core/src/security/wses.test.ts` passed 3/3 tests.
+- **Result**: PASS.
+
+### Remaining Controlled-Environment Evidence
+
+- Live logout/session reuse, Neon-backed object-IDOR, cross-role admin access and end-to-end upload/booking/checkout flows still require screenshots and HTTP results in this controlled environment. They are not recorded as passing based only on static analysis or unit tests.
+

@@ -14,6 +14,7 @@ export * from './auth/admin-session';
 // Security modules
 export * from './security/csrf';
 export * from './security/rate-limit';
+export * from './security/wses';
 
 // Audit
 export * from './audit/chain';

@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "audit": "node scripts/audit.mjs",
+    "db:backup": "node scripts/backup-db.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

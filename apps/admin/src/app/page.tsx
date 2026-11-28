@@ -135,6 +135,14 @@ export default function AdminDashboardPage() {
             </span>
             <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
           </a>
+          <a href="/wses" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+            <ShieldCheck className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
+            <span className="flex-1">
+              <span className="block text-base font-semibold text-ink group-hover:text-accent">WSES security assessment</span>
+              <span className="block text-sm text-muted mt-1">Review weighted SR coverage and ranked component scores.</span>
+            </span>
+            <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
+          </a>
         </main>
       ) : (
         <main className="max-w-md space-y-6">

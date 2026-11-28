@@ -9,7 +9,7 @@ This matrix maps every security requirement (SR-01 to SR-32) to its target threa
 | **SR-03** | Brute force & DoS attacks                       | `packages/core/src/security/rate-limit.ts`    | `tests/search/rate-limit.test.ts`                  | **Verified** |
 | **SR-04** | Session hijacking via stale reset tokens        | `packages/core/src/auth/reset.ts`             | `packages/core/src/auth/reset.test.ts`             | Planned      |
 | **SR-05** | Cookie theft, session fixation, XSS hijacking   | `packages/core/src/auth/session.ts`           | `packages/core/src/auth/session.test.ts`           | Planned      |
-| **SR-06** | Cross-Site Request Forgery (CSRF)               | `packages/core/src/security/csrf.ts`          | `tests/security/csrf.test.ts`                      | Planned      |
+| **SR-06** | Cross-Site Request Forgery (CSRF)               | `packages/core/src/security/csrf.ts`, `packages/core/src/pipeline/index.ts` | `tests/security/headers.test.ts` | **Verified** |
 | **SR-07** | Unauthorized role escalation                    | `packages/core/src/policies/rbac.ts`          | `packages/core/src/policies/rbac.test.ts`          | Planned      |
 | **SR-08** | Insecure Direct Object References (IDOR)        | `packages/core/src/policy/resource-policy.ts` | `tests/search/resource-policy.test.ts`             | **Verified** |
 | **SR-09** | Malformed input & prototype pollution           | `packages/core/src/search/search-schemas.ts`  | `tests/search/validation.test.ts`                  | **Verified** |
@@ -20,7 +20,7 @@ This matrix maps every security requirement (SR-01 to SR-32) to its target threa
 | **SR-14** | Direct URL file harvesting                      | `packages/core/src/storage/local-storage.ts` | `packages/core/src/storage/local-storage.test.ts`  | **Verified** |
 | **SR-15** | Delivery of unscanned infected files            | `packages/core/src/storage/clamav.ts`, web/admin upload and scan routes | `tests/security/malware-scan.test.ts`, `tests/security/admin-scan.test.ts` | Implemented |
 | **SR-16** | Leaked/shared file download links               | `packages/core/src/storage/signed-download.ts`, web download routes | `packages/core/src/storage/signed-download.test.ts` | Implemented |
-| **SR-17** | Scraping premium study content                  | `packages/core/src/storage/preview.ts`        | `packages/core/src/storage/preview.test.ts`        | Planned      |
+| **SR-17** | Scraping premium study content                  | `packages/core/src/storage/preview.ts`        | `packages/core/src/storage/preview.test.ts`        | **Partially Implemented** |
 | **SR-18** | Client-side price tampering                     | `packages/core/src/ledger/pricing.ts`         | `packages/core/src/ledger/pricing.test.ts`         | Planned      |
 | **SR-19** | Replay payment attacks & double spend           | `packages/core/src/ledger/idempotency.ts`     | `packages/core/src/ledger/idempotency.test.ts`     | Planned      |
 | **SR-20** | Illegal transaction state progression           | `packages/core/src/ledger/state-machine.ts`   | `packages/core/src/ledger/state-machine.test.ts`   | Planned      |
