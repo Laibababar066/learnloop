@@ -1,5 +1,21 @@
 # Manual Security Test Log
 
+## Chunk 13: Vercel Deployment Configuration
+
+### Test 1: Service Path and API Routing
+
+- **Method**: Validated the root `vercel.json` service names, service roots, rewrite order, and admin `/admin` base-path configuration. Searched admin source for unprefixed root-relative API and navigation paths.
+- **Expected Result**: `/admin` and `/admin/...` route to the admin service; other paths route to web; admin client requests remain under `/admin`; no internal bindings exist because neither app calls the other over HTTP.
+- **Observed Result**: Config and admin URL checks passed. Admin TypeScript check passed. Admin production build passed with temporary process-only production-valid secrets. The web build was blocked by `ENOSPC` on C:. No live Vercel deployment or attack test was performed.
+- **Result**: PARTIAL; deployment behavior remains unverified on Vercel.
+
+### Test 2: Production Dependency and Disk Checks
+
+- **Method**: Ran the project security audit and attempted to save its output under `docs/security/tool-output/`.
+- **Expected Result**: Dependency and static-analysis output is saved for review.
+- **Observed Result**: The audit reported 51 dependency advisories (including 4 critical and 13 high) and ESLint findings. Writing the generated report failed because C: had no free space. Existing reports were not modified.
+- **Result**: BLOCKED by disk capacity; no dependency findings were marked fixed.
+
 ## Chunk 0: Project Rules and Handoff
 
 - Repository structure, handoff log, and rules initialized.

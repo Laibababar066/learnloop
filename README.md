@@ -70,3 +70,21 @@ learnloop/
 ├── docs/           # Architecture, IA, and Security evidence deliverables
 └── scripts/        # Setup and audit automation scripts
 ```
+
+## Deploy to Vercel
+
+Create one Vercel project for this repository and set its **Root Directory** to `./`. The root `vercel.json` defines two Next.js services in the same deployment:
+
+- `admin` builds from `apps/admin` and is routed under `/admin`.
+- `web` builds from `apps/web` and receives the remaining public routes.
+
+The API route handlers under each app's `src/app/api` are deployed as serverless functions by Next.js. `packages/core` is shared TypeScript code bundled into those apps, not a separately deployed service; there are no service-to-service bindings.
+
+Set these variables in Vercel for the required environments:
+
+- `DATABASE_URL`: Neon PostgreSQL pooled connection string for serverless traffic (use the direct connection string for migrations).
+- `SESSION_SECRET` and `FILE_SIGNING_SECRET`: unique random secrets of at least 32 characters each; do not reuse development values.
+- `APP_ORIGIN` and `ADMIN_ORIGIN`: the deployed HTTPS origin. With the `/admin` path setup, both are the same origin; this does not provide the separate-origin boundary required by SR-28.
+- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and `SMTP_SECURE`: credentials/settings for a production SMTP provider. The local MailHog defaults are not usable on Vercel.
+
+**Production limitations:** `packages/core/src/storage/local-storage.ts` writes uploads to local disk. Vercel function filesystems are not durable across invocations, so resource uploads and downloads need a persistent object-storage adapter before that workflow is production-ready. The `/admin` path also shares an origin with the student app; use a separate admin hostname if the SR-28 origin isolation requirement must remain in force.

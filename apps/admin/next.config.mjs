@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  basePath: '/admin',
   transpilePackages: ['@learnloop/core'],
   serverExternalPackages: ['@node-rs/argon2'],
   webpack(config, { isServer }) {

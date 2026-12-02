@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { RotateCw } from 'lucide-react';
+import { adminPath } from '../../lib/admin-path';
 
 interface ReportItem {
   id: string;
@@ -28,14 +29,14 @@ export default function AdminReportsPage() {
     setLoading(true);
     setError('');
     try {
-      const auth = await fetch('/api/auth/me', { credentials: 'include' });
+      const auth = await fetch(adminPath('/api/auth/me'), { credentials: 'include' });
       if (!auth.ok) {
         setUnauthorized(true);
         return;
       }
       const session = await auth.json();
       setCsrfToken(session.csrfToken);
-      const response = await fetch('/api/reports', { credentials: 'include' });
+      const response = await fetch(adminPath('/api/reports'), { credentials: 'include' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Reports could not be loaded.');
       setItems(Array.isArray(data.items) ? data.items : []);
@@ -53,7 +54,7 @@ export default function AdminReportsPage() {
     setBusyId(id);
     setError('');
     try {
-      const response = await fetch(`/api/reports/${id}`, {
+      const response = await fetch(adminPath(`/api/reports/${id}`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         credentials: 'include',
@@ -73,7 +74,7 @@ export default function AdminReportsPage() {
 
   return (
     <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-      <a href="/" className="text-xs text-muted underline">Admin home</a>
+      <a href={adminPath('/')} className="text-xs text-muted underline">Admin home</a>
       <header className="flex items-start justify-between border-b border-line pb-4 mt-4 mb-5">
         <div>
           <h1 className="font-serif text-2xl font-bold">Reports</h1>

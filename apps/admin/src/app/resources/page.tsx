@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, Download, X } from 'lucide-react';
+import { adminPath } from '../../lib/admin-path';
 
 interface ReviewResource {
   id: string;
@@ -30,14 +31,14 @@ export default function ResourceReviewPage() {
   async function loadQueue() {
     setError('');
     try {
-      const session = await fetch('/api/auth/me', { credentials: 'include' });
+      const session = await fetch(adminPath('/api/auth/me'), { credentials: 'include' });
       if (!session.ok) {
         setUnauthorized(true);
         return;
       }
       const auth = await session.json();
       setCsrfToken(auth.csrfToken);
-      const response = await fetch('/api/resources/review', { credentials: 'include' });
+      const response = await fetch(adminPath('/api/resources/review'), { credentials: 'include' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'The review queue could not be loaded.');
       setResources(Array.isArray(data.resources) ? data.resources : []);
@@ -56,7 +57,7 @@ export default function ResourceReviewPage() {
     setBusyId(resourceId);
     setError('');
     try {
-      const response = await fetch(`/api/resources/${resourceId}/review`, {
+      const response = await fetch(adminPath(`/api/resources/${resourceId}/review`), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         credentials: 'include',
@@ -78,7 +79,7 @@ export default function ResourceReviewPage() {
     setBusyId(resourceId);
     setError('');
     try {
-      const response = await fetch(`/api/resources/${resourceId}/scan`, {
+      const response = await fetch(adminPath(`/api/resources/${resourceId}/scan`), {
         method: 'POST',
         headers: { 'x-csrf-token': csrfToken },
         credentials: 'include',
@@ -100,7 +101,7 @@ export default function ResourceReviewPage() {
 
   return (
     <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-      <a href="/" className="text-xs text-muted underline">Admin home</a>
+      <a href={adminPath('/')} className="text-xs text-muted underline">Admin home</a>
       <header className="border-b border-line pb-4 mt-4 mb-5">
         <h1 className="font-serif text-2xl font-bold">Resource review queue</h1>
         <p className="text-sm text-muted mt-1">Only clean-scanned files can be published.</p>
@@ -132,7 +133,7 @@ export default function ResourceReviewPage() {
                           {file.scanStatus === 'CLEAN' ? 'Scan clean' : 'Quarantined · scan unavailable or pending'}
                         </span>
                         {file.scanStatus === 'CLEAN' && (
-                          <a href={`/api/resources/${resource.id}/file`} className="inline-flex items-center gap-1 underline">
+                          <a href={adminPath(`/api/resources/${resource.id}/file`)} className="inline-flex items-center gap-1 underline">
                             <Download className="w-3.5 h-3.5" strokeWidth={1.5} aria-hidden="true" /> Download to review
                           </a>
                         )}

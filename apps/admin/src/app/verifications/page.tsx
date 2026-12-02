@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { Check, RotateCw, X } from 'lucide-react';
+import { adminPath } from '../../lib/admin-path';
 
 interface VerificationRequest {
   id: string;
@@ -30,14 +31,14 @@ export default function VerificationQueuePage() {
     setLoading(true);
     setError('');
     try {
-      const auth = await fetch('/api/auth/me', { credentials: 'include' });
+      const auth = await fetch(adminPath('/api/auth/me'), { credentials: 'include' });
       if (!auth.ok) {
         setUnauthorized(true);
         return;
       }
       const session = await auth.json();
       setCsrfToken(session.csrfToken);
-      const response = await fetch('/api/verifications', { credentials: 'include' });
+      const response = await fetch(adminPath('/api/verifications'), { credentials: 'include' });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Verification requests could not be loaded.');
       setRequests(Array.isArray(data.requests) ? data.requests : []);
@@ -54,7 +55,7 @@ export default function VerificationQueuePage() {
     setBusyId(id);
     setError('');
     try {
-      const response = await fetch(`/api/verifications/${id}`, {
+      const response = await fetch(adminPath(`/api/verifications/${id}`), {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         credentials: 'include',
@@ -74,7 +75,7 @@ export default function VerificationQueuePage() {
 
   return (
     <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-      <a href="/" className="text-xs text-muted underline">Admin home</a>
+      <a href={adminPath('/')} className="text-xs text-muted underline">Admin home</a>
       <header className="flex items-start justify-between gap-4 border-b border-line pb-4 mt-4 mb-5">
         <div>
           <h1 className="font-serif text-2xl font-bold">Student verification</h1>

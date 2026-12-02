@@ -31,7 +31,7 @@ This matrix maps every security requirement (SR-01 to SR-32) to its target threa
 | **SR-25** | Unmoderated abusive content                     | `packages/core/src/reporting/service.ts`      | `packages/core/src/reporting/service.test.ts`      | Planned      |
 | **SR-26** | Student privacy violation & GDPR breach         | `packages/core/src/privacy/privacy.ts`        | `packages/core/src/privacy/privacy.test.ts`        | Planned      |
 | **SR-27** | Audit tampering & repudiation                   | `packages/core/src/audit/chain.ts`            | `packages/core/src/audit/chain.test.ts`            | Planned      |
-| **SR-28** | Admin console compromise                        | `packages/core/src/auth/admin-session.ts`, `apps/admin/src/app/api/auth/*` | `packages/core/src/auth/admin-session.test.ts`, `packages/core/src/auth/totp.test.ts` | Implemented |
+| **SR-28** | Admin console compromise                        | `packages/core/src/auth/admin-session.ts`, `apps/admin/src/app/api/auth/*`, `vercel.json` | `packages/core/src/auth/admin-session.test.ts`, `packages/core/src/auth/totp.test.ts` | Implemented; Vercel `/admin` path routing does not preserve origin isolation |
 | **SR-29** | Secret leakage & informative error traces       | `packages/core/src/config/env.ts`             | `packages/core/src/config/env.test.ts`             | **Verified** |
 | **SR-30** | Vulnerable dependencies & insecure patterns     | `scripts/audit.mjs`                           | `scripts/audit.mjs`                                | Planned      |
 | **SR-31** | Account enumeration via timing/messages         | `packages/core/src/auth/enumeration.ts`       | `packages/core/src/auth/enumeration.test.ts`       | Planned      |

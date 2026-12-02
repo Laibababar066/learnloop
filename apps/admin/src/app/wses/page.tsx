@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { adminPath } from '../../lib/admin-path';
 
 interface ComponentRank {
   component: string;
@@ -25,7 +26,7 @@ export default function WsesDashboardPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('/api/wses', { credentials: 'include' })
+    fetch(adminPath('/api/wses'), { credentials: 'include' })
       .then(async (response) => {
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'Assessment could not be loaded.');
@@ -37,7 +38,7 @@ export default function WsesDashboardPage() {
 
   return (
     <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-6 sm:py-8">
-      <a href="/" className="text-xs text-muted underline">Admin home</a>
+      <a href={adminPath('/')} className="text-xs text-muted underline">Admin home</a>
       <header className="border-b border-line pb-4 mt-4 mb-6">
         <p className="text-xs uppercase text-muted">Development Activity 5</p>
         <h1 className="font-serif text-2xl sm:text-3xl font-bold mt-2">WSES Assessment</h1>

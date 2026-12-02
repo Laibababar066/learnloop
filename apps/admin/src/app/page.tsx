@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { AlertTriangle, ArrowRight, FileText, LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
+import { adminPath } from '../lib/admin-path';
 
 interface AdminUser {
   id: string;
@@ -27,7 +28,7 @@ export default function AdminDashboardPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    fetch('/api/auth/me', { credentials: 'include' })
+    fetch(adminPath('/api/auth/me'), { credentials: 'include' })
       .then(async (response) => (response.ok ? response.json() : null))
       .then((data) => {
         if (data?.user) {
@@ -46,7 +47,7 @@ export default function AdminDashboardPage() {
       ? { email, password, secret: setup.secret, totpCode: code }
       : { email, password, ...(code ? { totpCode: code } : {}) };
     try {
-      const response = await fetch(setup ? '/api/auth/setup-totp' : '/api/auth/login', {
+      const response = await fetch(adminPath(setup ? '/api/auth/setup-totp' : '/api/auth/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -59,7 +60,7 @@ export default function AdminDashboardPage() {
       } else if (!response.ok) {
         setError(data.error || 'Sign in failed.');
       } else {
-        const session = await fetch('/api/auth/me', { credentials: 'include' }).then((res) => res.json());
+        const session = await fetch(adminPath('/api/auth/me'), { credentials: 'include' }).then((res) => res.json());
         setUser(data.user);
         setCsrfToken(session.csrfToken ?? '');
         setSetup(null);
@@ -74,7 +75,7 @@ export default function AdminDashboardPage() {
   }
 
   async function logout() {
-    await fetch('/api/auth/logout', {
+    await fetch(adminPath('/api/auth/logout'), {
       method: 'POST',
       headers: { 'x-csrf-token': csrfToken },
       credentials: 'include',
@@ -111,7 +112,7 @@ export default function AdminDashboardPage() {
               <LockKeyhole className="w-4 h-4 text-accent" strokeWidth={1.5} aria-hidden="true" /> TOTP active
             </span>
           </div>
-          <a href="/resources" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+          <a href={adminPath('/resources')} className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
             <FileText className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
             <span className="flex-1">
               <span className="block text-base font-semibold text-ink group-hover:text-accent">Resource review queue</span>
@@ -119,7 +120,7 @@ export default function AdminDashboardPage() {
             </span>
             <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
           </a>
-          <a href="/verifications" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+          <a href={adminPath('/verifications')} className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
             <ShieldCheck className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
             <span className="flex-1">
               <span className="block text-base font-semibold text-ink group-hover:text-accent">Student verification</span>
@@ -127,7 +128,7 @@ export default function AdminDashboardPage() {
             </span>
             <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
           </a>
-          <a href="/reports" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+          <a href={adminPath('/reports')} className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
             <AlertTriangle className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
             <span className="flex-1">
               <span className="block text-base font-semibold text-ink group-hover:text-accent">Reports queue</span>
@@ -135,7 +136,7 @@ export default function AdminDashboardPage() {
             </span>
             <ArrowRight className="w-4 h-4 text-muted mt-1" strokeWidth={1.5} aria-hidden="true" />
           </a>
-          <a href="/wses" className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
+          <a href={adminPath('/wses')} className="flex items-start gap-4 border-b border-line py-5 no-underline group max-w-2xl">
             <ShieldCheck className="w-5 h-5 text-ink mt-1" strokeWidth={1.5} aria-hidden="true" />
             <span className="flex-1">
               <span className="block text-base font-semibold text-ink group-hover:text-accent">WSES security assessment</span>

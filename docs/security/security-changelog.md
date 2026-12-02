@@ -1,5 +1,12 @@
 # Security Changelog
 
+## Chunk 13: Vercel Single-Deployment Routing
+
+- **What changed**: Added a single Vercel Services deployment with `admin` under `/admin` and `web` at `/`; configured the admin Next.js `basePath` and prefixed its client API and navigation paths.
+- **Security impact**: Admin and web now share an origin in the requested path-based setup. The separate admin cookie and TOTP remain, but same-origin routing does not satisfy SR-28 origin isolation. A separate admin hostname is required to restore that boundary.
+- **Runtime limitation**: The local-disk storage adapter is not durable in Vercel serverless functions. Persistent object storage remains required for production uploads/downloads.
+- **Verification**: Admin typecheck passed. No deployed Vercel preview or manual attack test was performed; SR-28 is not marked Verified.
+
 ## Chunk 0: Project Rules and Handoff
 
 - Initialized repository structure, AGENTS.md project rules, and STATE.md handoff tracking.
