@@ -1,5 +1,11 @@
 # Security Changelog
 
+## Presentation Notes Update
+
+- **What changed**: Added a slide-by-slide class script explaining authentication and logout, role/object authorization, server-side validation, parameterized Prisma access, XSS protections, sensitive information and private file handling. Corrected the deck's dependency-audit figure to the latest recorded count of 51 advisories.
+- **Security impact**: Documentation only; no application security behavior or requirement status changed. The notes distinguish automated/mocked tests from live integration evidence and retain known limitations.
+- **Verification**: Regenerated the 16-slide PowerPoint successfully. No new attack test was performed or claimed.
+
 ## Chunk 13: Vercel Single-Deployment Routing
 
 - **What changed**: Added a single Vercel Services deployment with `admin` under `/admin` and `web` at `/`; configured the admin Next.js `basePath` and prefixed its client API and navigation paths.

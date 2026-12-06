@@ -432,7 +432,7 @@ gaps = [
     ("LIVE AUTHORIZATION", "Browser / Neon checks for logout reuse, IDOR and cross-role admin access pending."),
     ("MALWARE SCANNER", "Fail-closed hook tested with mocks; live ClamAV protocol is unverified."),
     ("TRUST + LEDGER", "Review anomaly detection and database-level append-only enforcement remain planned."),
-    ("DEPENDENCIES", "Submission notes report 49 audit vulnerabilities; remediation is pending."),
+    ("DEPENDENCIES", "Latest recorded audit reports 51 advisories; remediation is pending."),
 ]
 for idx, (heading, details) in enumerate(gaps):
     y = 2.34 + idx * 0.75

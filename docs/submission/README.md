@@ -9,6 +9,7 @@ This folder contains the requested Final Activity submission documents:
 | `03-security-test-cases.md` | At least five security tests, with expected and actual results |
 | `04-weaknesses-and-corrective-actions.md` | Identified weaknesses, impact, discovery method and corrections |
 | `05-technical-documentation.md` | Detailed architecture, database, authentication, API, storage and operations documentation |
+| `presentation-speaker-notes.md` | Slide-by-slide class presentation script, security explanations and Q&A answers |
 
 Also include the repository source, `docker-compose.yml`, `packages/core/prisma/schema.prisma`, `packages/core/prisma/seed.ts`, `scripts/setup.mjs`, `scripts/backup-db.mjs`, security evidence under `docs/security/` and the WSES files under `docs/development-activity-5-wses.md` and `packages/core/src/security/wses.ts`.
 
