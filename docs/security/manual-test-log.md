@@ -1,5 +1,12 @@
 # Manual Security Test Log
 
+## Production UI Smoke Check (2026-12-07)
+
+- **Method**: Requested the production student route and admin route on the Ready deployment alias, then requested the URL shown in the user's browser screenshot.
+- **Expected Result**: Both LearnLoop routes return the deployed Next.js UI; the browser's URL should resolve to that same deployment.
+- **Observed Result**: `learnlooop-psi.vercel.app/` and `/admin` returned HTTP 200 with LearnLoop page titles and Next.js assets. `learnlooop.vercel.app/` returned a small Vite starter document (`/vite.svg`, no Next.js markers), and `/admin` returned 404.
+- **Result**: Current app is live at the `-psi` alias. After aligning production origin variables, deployment `dpl_dTiGjaPQ6z9UrNutJovnB5NoGKE2` is Ready and both routes still return 200. The screenshot alias is attached to a different Vercel owner/project and cannot be changed by this CLI account.
+
 ## Vercel Production Retry (2026-12-07)
 
 - **Method**: Inspected Vercel logs; corrected production secrets and origins using the authenticated CLI; changed the middleware runtime to Node.js; ran the web production build locally.

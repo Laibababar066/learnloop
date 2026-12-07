@@ -1,5 +1,11 @@
 # Security Changelog
 
+## Production UI Deployment Verification (2026-12-07)
+
+- **What changed**: Deployed the current LearnLoop app to the accessible Vercel project alias `learnlooop-psi.vercel.app`; the existing screenshot alias `learnlooop.vercel.app` remains bound to a different Vercel project outside the authorized team.
+- **Security impact**: Production secrets remain stored as sensitive Vercel variables. The screenshot alias is not changed because this team lacks ownership; the active app uses its own configured production origin.
+- **Verification**: Latest origin-aligned Vercel deployment `dpl_dTiGjaPQ6z9UrNutJovnB5NoGKE2` is Ready. HTTP GET returned 200 and a LearnLoop Next.js title for `/` and `/admin` on the working alias. The old alias returns a 1.4 KB Vite starter document and `/admin` 404.
+
 ## Vercel Production Compatibility (2026-12-07)
 
 - **What changed**: Set the web security middleware runtime to Next.js 15.5's Node.js runtime because Vercel Services rejects Edge Function output. Rotated `SESSION_SECRET` and `FILE_SIGNING_SECRET` and corrected `APP_ORIGIN` / `ADMIN_ORIGIN` in Vercel Production settings; secret values remain only in Vercel.
