@@ -19,7 +19,7 @@ interface AuthContextValue {
     email: string;
     password: string;
     fullName: string;
-  }) => Promise<{ error?: string; email?: string }>;
+  }) => Promise<{ error?: string }>;
   verifyOtp: (
     email: string,
     otp: string,
@@ -74,7 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const fieldError = Object.values(json.fields || {}).flat().join(' ');
           return { error: json.error || fieldError || 'Signup failed.' };
         }
-        return { email: json.email };
+        return {};
       } catch {
         return { error: 'We couldn’t reach the account service. Try again.' };
       }
@@ -87,7 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const res = await fetch('/api/auth/verify-otp', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
           credentials: 'include',
           body: JSON.stringify({ email, otp }),
         });
@@ -100,14 +100,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { error: 'We couldn’t reach the verification service. Try again.' };
       }
     },
-    [refresh],
+    [csrfToken, refresh],
   );
 
   const resendOtp = useCallback(async (email: string) => {
     try {
       const res = await fetch('/api/auth/resend-otp', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
         credentials: 'include',
         body: JSON.stringify({ email }),
       });
@@ -118,7 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       return { error: 'We couldn’t reach the verification service. Try again.' };
     }
-  }, []);
+  }, [csrfToken]);
 
   const login = useCallback(async (email: string, password: string) => {
     try {

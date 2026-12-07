@@ -8,7 +8,7 @@ import { Button, Input } from '@/components/ui';
 
 export default function SignupPage() {
   const router = useRouter();
-  const { signup } = useAuth();
+  const { signup, login } = useAuth();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -19,14 +19,15 @@ export default function SignupPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError('');
-    if (password.localeCompare(confirmPassword) !== 0) {
+    if (password !== confirmPassword) {
       setError('Your passwords do not match.');
       return;
     }
     setBusy(true);
-    const result = await signup({ fullName, email, password });
-    if (result.error) setError(result.error);
-    else router.push(`/verify?email=${encodeURIComponent(result.email ?? email)}`);
+    const { error: signupError } = await signup({ fullName, email, password });
+    const accountError = signupError ?? (await login(email, password)).error;
+    if (accountError) setError(accountError);
+    else router.replace('/onboarding');
     setBusy(false);
   }
 
@@ -34,15 +35,15 @@ export default function SignupPage() {
     <section className="space-y-6">
       <header>
         <h1 className="font-serif text-2xl font-bold text-ink">Create your account</h1>
-        <p className="text-sm text-muted mt-1">One account to find notes, ask, share, and teach.</p>
+        <p className="text-sm text-muted mt-1">You can verify your student status later from your profile.</p>
       </header>
       <form onSubmit={submit} className="space-y-4">
         <Input label="Full name" autoComplete="name" required minLength={2} maxLength={100} value={fullName} onChange={(event) => setFullName(event.target.value)} />
-        <Input label="University email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
+        <Input label="Email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} />
         <Input label="Password" type="password" autoComplete="new-password" required minLength={10} maxLength={128} hint="At least 10 characters. Avoid common or personal words." value={password} onChange={(event) => setPassword(event.target.value)} />
         <Input label="Confirm password" type="password" autoComplete="new-password" required value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
         {error && <p className="text-sm text-danger" role="alert">{error}</p>}
-        <Button type="submit" isLoading={busy} className="w-full">Continue to email verification</Button>
+        <Button type="submit" isLoading={busy} className="w-full">Create account</Button>
       </form>
       <p className="text-sm text-muted">Already here? <Link href="/login" className="text-ink underline">Sign in</Link></p>
     </section>

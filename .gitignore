@@ -17,6 +17,9 @@ build/
 .env.production.local
 !.env.example
 
+# Local demo student credentials
+/login.txt
+
 # Local storage and file uploads
 /storage/
 uploads/
