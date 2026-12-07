@@ -1,5 +1,11 @@
 # Manual Security Test Log
 
+## CSP Static Rendering Correction (2026-12-07)
+
+- **Method**: After forwarding CSP to the internal request, rechecked production HTML and found 0/25 scripts still carried a nonce. Compared this with Next.js's CSP documentation: nonce injection requires dynamic rendering, while `/` was statically prerendered.
+- **Correction**: Forced dynamic rendering at the web root layout while preserving the strict nonce policy.
+- **Observed Result**: Local optimized web build passed; route output now marks `/` and student routes as dynamically server-rendered. Live deployment nonce check is pending.
+
 ## Student UI Hydration Diagnosis (2026-12-07)
 
 - **Method**: Inspected the production response's CSP and rendered script tags after the student page flashed and became blank.

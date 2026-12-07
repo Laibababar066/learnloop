@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Fraunces, Instrument_Sans } from 'next/font/google';
 import './globals.css';
 
+export const dynamic = 'force-dynamic';
+
 const fraunces = Fraunces({
   subsets: ['latin'],
   variable: '--font-fraunces',

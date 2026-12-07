@@ -1,5 +1,11 @@
 # Security Changelog
 
+## CSP Nonce Rendering Follow-up (2026-12-07)
+
+- **What changed**: Set the web root layout to `force-dynamic`. Next.js only injects CSP nonces during request-time rendering; prebuilt static HTML cannot carry a per-request nonce. Middleware forwards the same nonce-bearing CSP to Next and to the response.
+- **Security impact**: Keeps strict nonce-based `script-src`; no `unsafe-inline` exception was added. Dynamic rendering trades static caching for correct per-request CSP and hydration.
+- **Verification**: Optimized web production build passed and reports `/` and all app routes as dynamically rendered. Waiting for the new Vercel deployment to verify the response script nonces.
+
 ## Student UI CSP Hydration Fix (2026-12-07)
 
 - **What changed**: Forwarded the nonce-bearing CSP header from web middleware to the Next.js request, in addition to the existing response header, so Next can attach the nonce to inline hydration scripts.
