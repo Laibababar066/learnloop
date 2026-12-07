@@ -1,5 +1,11 @@
 # Security Changelog
 
+## Vercel Typecheck Build Fix (2026-12-07)
+
+- **What changed**: Added the explicit `UserSessionSummary` type to the session-listing helper and API map callback. Added Prisma Client generation during install and app builds so deployment type generation does not depend on a pre-generated local client.
+- **Security impact**: Type/build reliability only; no authorization or session behavior changed.
+- **Verification**: `pnpm typecheck`, web and admin optimized builds, and all 81 tests passed. Builds used temporary process-only secrets; no secrets were committed. Lint has 0 errors and 8 existing warnings.
+
 ## Vercel Deployment Attempt (2026-12-07)
 
 - **What changed**: No application or deployment configuration changed. The deployment attempt stopped before project linking because the saved Vercel CLI token was invalid and the device-login flow timed out reaching Vercel.

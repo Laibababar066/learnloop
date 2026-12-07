@@ -1,5 +1,12 @@
 # Manual Security Test Log
 
+## Deployment Build Regression (2026-12-07)
+
+- **Method**: Ran TypeScript checking, Prisma Client generation, both Next.js production builds, the full Vitest suite and ESLint after the Vercel `sessions` route reported an implicit-`any` failure.
+- **Expected Result**: Session list entries have an explicit type and both app builds can generate and consume Prisma Client.
+- **Observed Result**: Typecheck passed; Prisma generation passed after stopping local dev servers; web and admin production builds passed; 81 tests passed; lint had 0 errors and 8 existing warnings. The package build wrapper's repeated Prisma generation encountered a Windows DLL lock, so the optimized Next builds were run directly after successful generation.
+- **Result**: PASS for code/type/build checks. Vercel-hosted deployment status remains pending; no browser/device test was performed.
+
 ## Vercel Deployment Attempt (2026-12-07)
 
 - **Method**: Checked Vercel CLI authentication with `vercel whoami`, then attempted device login with `vercel login`.
