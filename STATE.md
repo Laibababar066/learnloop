@@ -1,6 +1,8 @@
 # STATE.md (handoff log, update at every stop)
 
 ## Current status 
+- Chunk 15 Vercel backend runtime (2026-12-07). The active `learnlooop-psi.vercel.app` deployment returned HTTP 500 for SQL-backed search and for student signup, student login, and admin login. Both Next.js apps now trace from the workspace root and directly install Argon2. Prisma generation includes the Vercel OpenSSL 3 engine and both apps include it in their server traces. Production mail uses the configured SMTP credentials over TLS. OTPs are excluded from application logs.
+- Chunk 15 validation. Both Next.js production builds passed. The four affected route manifests contain the Vercel Prisma engine, and the three auth manifests contain Argon2 and the local native binding. Argon2id accepted matching input and rejected different input in both apps. Typecheck passed, all 83 Vitest tests passed, and lint completed with 8 existing warnings. The advisory audit reported 53 vulnerabilities. Build and test configuration was temporary and process-local.
 - Presentation support: added a 16-slide, class-ready speaker script at `docs/submission/presentation-speaker-notes.md`, covering authentication/logout, role and object authorization, validation/database safety, SQL injection/XSS, file handling, test evidence and known gaps. Corrected the updated deck's dependency audit figure from 49 to 51 advisories and regenerated it.
 - Vercel deployment preparation: added a single-project Services config rooted at the repository (`./` in Vercel project settings), with `admin` routed at `/admin` and `web` as the catch-all. Admin Next.js `basePath` and client URLs now match. Admin typecheck passed. API route handlers in both Next apps deploy as Vercel serverless functions; `packages/core` remains a shared library, with no service bindings.
 - Deployment caveats: the requested path routing puts admin and web on the same origin, so the production deployment does not meet SR-28's separate-origin boundary; the current local-disk file storage is not durable on Vercel Functions. Configure Neon pooled `DATABASE_URL`, production secrets and SMTP in Vercel; use persistent object storage and a separate admin hostname before treating all workflows as production-ready.
@@ -16,7 +18,7 @@
 - Database Status: Live Neon PostgreSQL instance verified with 14 users, 8 universities, 200 course records, 22 resources, 8 help requests, and 1 genesis audit chain block.
 - Typecheck & Tests: `pnpm typecheck` passed (0 errors); `pnpm test` passed (16 files, 64 tests); `pnpm lint` passed (0 errors, 8 warnings); both `apps/web` (53 routes) and `apps/admin` (15 routes) production builds compile cleanly.
 - Preserved Git state: All pre-existing staged files and working tree additions were strictly preserved. No Docker or heavy local installations were used.
-- Exact next step: Complete Vercel CLI authentication, configure production environment variables, and deploy a preview. Resolve the admin same-origin and non-durable local-file-storage limitations before treating a production deployment as ready.
+- Exact next step: Verify the Git-triggered Vercel production deployment for Chunk 15 by rechecking search and both apps' auth routes. Live OTP delivery depends on the project's SMTP provider settings. Durable uploads on Vercel and separate admin origin isolation remain deployment dependencies.
 
 ## Decisions made
 

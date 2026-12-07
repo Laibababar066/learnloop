@@ -71,15 +71,6 @@ export async function sendEmailOtp(
     },
   });
 
-  // Output clear console banner in development so testers without MailHog immediately see the code
-  console.log('\n========================================');
-  console.log(`[LEARNLOOP DEV OTP]`);
-  console.log(`To:      ${normalizedEmail}`);
-  console.log(`Purpose: ${purpose}`);
-  console.log(`CODE:    >>> ${otp} <<<`);
-  console.log(`Expires: 10 minutes`);
-  console.log('========================================\n');
-
   // Send via MailHog / SMTP
   await sendEmail({
     to: normalizedEmail,

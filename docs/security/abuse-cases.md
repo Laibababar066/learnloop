@@ -35,6 +35,11 @@ This document formalizes intentional and unintentional misuse cases across all s
   - Password reset tokens are single-use, hashed in database, and expire in 15 minutes.
   - Resetting password triggers mandatory session termination across all active devices (`DELETE FROM sessions WHERE userId = ...`).
 
+### AC-03B Verification Code Disclosure
+
+- An attacker with access to runtime logs or an unencrypted SMTP connection could read a verification code and use it before it expires.
+- Verification codes stay out of console logs. The production mail transport requires TLS and records a generic warning if delivery fails (SR-02, SR-29).
+
 ---
 
 ## 2. Academic Resource Library

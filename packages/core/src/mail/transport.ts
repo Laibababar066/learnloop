@@ -1,19 +1,17 @@
 import nodemailer from 'nodemailer';
 
-/**
- * Dev SMTP Mailer Transport (MailHog)
- * MailHog SMTP listens on port 1025 by default.
- * View emails locally at http://localhost:8025
- */
-
 const smtpHost = process.env.SMTP_HOST ?? 'localhost';
 const smtpPort = parseInt(process.env.SMTP_PORT ?? '1025', 10);
+const smtpSecure = (process.env.SMTP_SECURE ?? String(smtpPort === 465)) === 'true';
+const smtpUser = process.env.SMTP_USER;
+const smtpPassword = process.env.SMTP_PASSWORD;
 
 export const mailer = nodemailer.createTransport({
   host: smtpHost,
   port: smtpPort,
-  secure: false,
-  ignoreTLS: true,
+  secure: smtpSecure,
+  requireTLS: process.env.NODE_ENV === 'production' && !smtpSecure,
+  auth: smtpUser && smtpPassword ? { user: smtpUser, pass: smtpPassword } : undefined,
 });
 
 export async function sendEmail({
@@ -36,9 +34,8 @@ export async function sendEmail({
       text,
       html,
     });
-  } catch (err) {
-    // In dev mode, log to console if SMTP server (MailHog) is unreachable
-    console.warn(`[Mailer Warning] Failed to deliver email to ${to}:`, (err as Error).message);
+  } catch {
+    console.warn('[Mailer] Email delivery failed.');
     return null;
   }
 }

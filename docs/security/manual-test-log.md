@@ -1,5 +1,12 @@
 # Manual Security Test Log
 
+## Chunk 15 Vercel Backend Runtime (2026-12-07)
+
+- Before the fix, production `/` and `/admin` returned HTTP 200, but `GET /api/search?q=DSA%20NUST` returned HTTP 500. Empty requests to `/api/auth/signup`, `/api/auth/login`, and `/admin/api/auth/login` also returned HTTP 500 before input validation.
+- After the fix, both production builds completed with process-local settings. The affected `.nft.json` manifests list `libquery_engine-rhel-openssl-3.0.x.so.node`. All three auth route manifests also list Argon2 and the native binding selected for this Windows build.
+- Native Argon2id verification was exercised from each app's dependency tree. Matching input passed and different input was rejected. The SMTP regression tests confirmed authenticated STARTTLS in production and MailHog defaults in development. Real SMTP delivery needs a deployed provider and an authorized test mailbox.
+- The Vitest suite passed 83 tests in 19 files. Playwright listed zero configured test files. The production HTTP checks exercise route startup without creating an account or sending an email.
+
 ## CSP Static Rendering Correction (2026-12-07)
 
 - **Method**: After forwarding CSP to the internal request, rechecked production HTML and found 0/25 scripts still carried a nonce. Compared this with Next.js's CSP documentation: nonce injection requires dynamic rendering, while `/` was statically prerendered.

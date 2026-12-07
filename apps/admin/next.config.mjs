@@ -1,21 +1,15 @@
+import { fileURLToPath, URL } from 'node:url';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   basePath: '/admin',
   transpilePackages: ['@learnloop/core'],
   serverExternalPackages: ['@node-rs/argon2'],
-  webpack(config, { isServer }) {
-    if (isServer) {
-      const externalArgon2 = ({ request }, callback) => {
-        if (request === '@node-rs/argon2' || request?.startsWith('@node-rs/argon2/')) {
-          return callback(null, `commonjs ${request}`);
-        }
-        callback();
-      };
-      config.externals = Array.isArray(config.externals)
-        ? [...config.externals, externalArgon2]
-        : [config.externals, externalArgon2];
-    }
-    return config;
+  outputFileTracingRoot: fileURLToPath(new URL('../..', import.meta.url)),
+  outputFileTracingIncludes: {
+    '/*': [
+      '../../node_modules/.pnpm/@prisma+client@*/node_modules/.prisma/client/libquery_engine-rhel-openssl-3.0.x.so.node',
+    ],
   },
 };
 

@@ -27,7 +27,7 @@ flowchart TD
     end
 
     subgraph TB_Auxiliary["Trust Boundary 5: Auxiliary Services"]
-        MailService["Mail Server / MailHog<br/>(SMTP 1025)"]
+        MailService["Production SMTP over TLS<br/>Local MailHog on port 1025"]
         ScanService["Malware Scanner Interface<br/>(ClamAV Daemon)"]
     end
 
@@ -62,12 +62,12 @@ flowchart TD
 | **TB-3** | Application to Database     | Boundary between Node.js execution runtime and PostgreSQL persistence layer.      | Parameterized Prisma queries only, least-privilege database user credentials (SR-11).                        |
 | **TB-4** | Application to File Storage | Boundary between web application and binary file assets on the physical disk.     | Randomized UUID keys, stored strictly outside web root, zero direct path exposure (SR-14).                   |
 | **TB-5** | File Ingestion to Scanner   | Boundary separating unverified uploaded binary payloads from clean system state.  | Mandatory initial `QUARANTINED` status until static scanning pipeline completes (SR-15).                     |
-| **TB-6** | Application to Mail Server  | Boundary handling OTP tokens and password recovery communications.                | Ephemeral OTPs stored strictly as SHA-256 hashes with 10-minute expiry (SR-02).                              |
+| **TB-6** | Application to Mail Server  | Boundary handling OTP tokens and password recovery communications.                | OTPs are stored as hashes with 10-minute expiry. Production delivery requires TLS and mail logs omit recipient addresses and OTP codes (SR-02, SR-29). |
 | **TB-7** | Application to Audit Chain  | Boundary securing administrative and transactional accountability.                | SHA-256 blockchain-style hash chain linking sequence numbers, preventing retroactive log alteration (SR-27). |
 
 ---
 
-## 3. STRIDE Threat Analysis Matrix (28 Core Threats)
+## 3. STRIDE Threat Analysis Matrix
 
 | Threat ID | STRIDE Category        | Threat Description                              | Attack Vector / Scenario                                 | Applicable SR | Mitigating Control & Design Mechanism                                   | Status  |
 | --------- | ---------------------- | ----------------------------------------------- | -------------------------------------------------------- | ------------- | ----------------------------------------------------------------------- | ------- |
@@ -99,3 +99,4 @@ flowchart TD
 | **T-26**  | Elevation of Privilege | Student accessing moderator console             | Student attempts to view `/verifications` queue          | SR-07, SR-28  | RBAC deny-by-default and separate cookie; Vercel path routing shares origin unless admin uses a separate hostname | Planned |
 | **T-27**  | Elevation of Privilege | Privilege elevation via parameter injection     | User passes `role: "ADMIN"` in profile update            | SR-09         | Strict Zod schemas reject unknown fields; role updates forbidden        | Planned |
 | **T-28**  | Elevation of Privilege | Weak secrets exploitation in production         | Booting production with dev placeholder secrets          | SR-29         | Startup validator halts process if weak secrets detected in production  | Planned |
+| **T-29**  | Information Disclosure | OTP exposure through logs or SMTP               | Someone reads runtime logs or observes a mail connection | SR-02, SR-29  | Require TLS for production SMTP. Keep verification codes and recipient addresses out of console logs. | Implemented |

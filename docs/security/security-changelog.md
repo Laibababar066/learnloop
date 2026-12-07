@@ -1,5 +1,12 @@
 # Security Changelog
 
+## Chunk 15 Vercel Backend Runtime (2026-12-07)
+
+- The deployed search and auth functions previously returned HTTP 500 while loading Prisma's Linux query engine and the native Argon2 package.
+- Both Next.js apps now declare Argon2 as a runtime dependency and trace files from the workspace. Prisma generates both the platform-native and Vercel engines, and the Node.js route traces explicitly include the Vercel engine.
+- The mail transport previously ignored configured credentials and disabled TLS. It now uses production SMTP authentication and requires encryption. Verification codes and recipient addresses are excluded from mail and OTP console logs.
+- Both production builds, typecheck, and all 83 Vitest tests passed. Lint reported 8 existing warnings and zero errors. The dependency audit reported 53 advisories. See `tool-output/chunk-15-dependency-audit.txt` and `tool-output/chunk-15-eslint.txt`.
+
 ## CSP Nonce Rendering Follow-up (2026-12-07)
 
 - **What changed**: Set the web root layout to `force-dynamic`. Next.js only injects CSP nonces during request-time rendering; prebuilt static HTML cannot carry a per-request nonce. Middleware forwards the same nonce-bearing CSP to Next and to the response.
