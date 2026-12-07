@@ -4,14 +4,14 @@
 
 - **Method**: After forwarding CSP to the internal request, rechecked production HTML and found 0/25 scripts still carried a nonce. Compared this with Next.js's CSP documentation: nonce injection requires dynamic rendering, while `/` was statically prerendered.
 - **Correction**: Forced dynamic rendering at the web root layout while preserving the strict nonce policy.
-- **Observed Result**: Local optimized web build passed; route output now marks `/` and student routes as dynamically server-rendered. Live deployment nonce check is pending.
+- **Observed Result**: Local optimized web build passed; route output marks `/` and student routes as dynamically server-rendered. Deployment `learnlooop-px875ffdy` is Ready; live HTML has 27 script tags and all 27 nonce attributes match the response CSP.
 
 ## Student UI Hydration Diagnosis (2026-12-07)
 
 - **Method**: Inspected the production response's CSP and rendered script tags after the student page flashed and became blank.
 - **Observed Result**: CSP contained a fresh nonce in `script-src`, but none of 25 script tags had a nonce; 18 were inline. Such scripts are rejected by the policy, preventing Next.js client hydration. The admin path rendered independently.
 - **Correction**: Middleware now forwards the nonce-bearing CSP as an internal request header so Next can emit matching script nonces. The same strict CSP remains on the response.
-- **Result**: Web production build passed. Waiting for push-triggered redeployment to verify nonce attributes and stable rendering at the live student route.
+- **Result**: Web production build passed; refreshed deployment's CSP nonce and all script nonce attributes match exactly.
 
 ## Production UI Smoke Check (2026-12-07)
 

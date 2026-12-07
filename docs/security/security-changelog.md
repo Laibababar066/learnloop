@@ -4,13 +4,13 @@
 
 - **What changed**: Set the web root layout to `force-dynamic`. Next.js only injects CSP nonces during request-time rendering; prebuilt static HTML cannot carry a per-request nonce. Middleware forwards the same nonce-bearing CSP to Next and to the response.
 - **Security impact**: Keeps strict nonce-based `script-src`; no `unsafe-inline` exception was added. Dynamic rendering trades static caching for correct per-request CSP and hydration.
-- **Verification**: Optimized web production build passed and reports `/` and all app routes as dynamically rendered. Waiting for the new Vercel deployment to verify the response script nonces.
+- **Verification**: Optimized web production build passed and reports `/` and all app routes as dynamically rendered. Deployment `learnlooop-px875ffdy` is Ready; live response has 27/27 script nonce values matching the CSP header. Student and admin routes return HTTP 200.
 
 ## Student UI CSP Hydration Fix (2026-12-07)
 
 - **What changed**: Forwarded the nonce-bearing CSP header from web middleware to the Next.js request, in addition to the existing response header, so Next can attach the nonce to inline hydration scripts.
 - **Security impact**: Preserves strict `script-src` nonce enforcement; no unsafe-inline exception was added. This fixes client hydration being blocked by the CSP.
-- **Verification**: Before the fix, the live response showed a CSP nonce but 0 nonce attributes among 25 script tags (18 inline). The optimized web production build passed after the change. Live post-deploy browser verification is pending.
+- **Verification**: Before the fix, the live response showed a CSP nonce but 0 nonce attributes among 25 script tags (18 inline). After forwarding CSP and enabling dynamic rendering, deployment `learnlooop-px875ffdy` is Ready and all 27 script tags carry a nonce matching the CSP.
 
 ## Production UI Deployment Verification (2026-12-07)
 
