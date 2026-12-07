@@ -1,5 +1,11 @@
 # Security Changelog
 
+## Vercel Deployment Attempt (2026-12-07)
+
+- **What changed**: No application or deployment configuration changed. The deployment attempt stopped before project linking because the saved Vercel CLI token was invalid and the device-login flow timed out reaching Vercel.
+- **Security impact**: No production deployment was created. Existing caveats remain: `/admin` shares the student origin in the current routing configuration, and local-disk uploads are not durable on Vercel Functions.
+- **Verification**: `vercel whoami` rejected the saved token; `vercel login` did not complete. No build or remote deployment was run.
+
 ## Presentation Notes Update
 
 - **What changed**: Added a slide-by-slide class script explaining authentication and logout, role/object authorization, server-side validation, parameterized Prisma access, XSS protections, sensitive information and private file handling. Corrected the deck's dependency-audit figure to the latest recorded count of 51 advisories.

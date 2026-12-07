@@ -1,5 +1,12 @@
 # Manual Security Test Log
 
+## Vercel Deployment Attempt (2026-12-07)
+
+- **Method**: Checked Vercel CLI authentication with `vercel whoami`, then attempted device login with `vercel login`.
+- **Expected Result**: Authenticate the CLI, link the repository to the configured Vercel project, and continue to a preview deployment.
+- **Observed Result**: The stored token was rejected as invalid. Device login did not complete because Vercel endpoint requests timed out. No project was linked and no build or deployment was created.
+- **Result**: BLOCKED by authentication/network access; no production environment values were transferred.
+
 ## Presentation Notes Update
 
 - **Review**: Compared the speaker notes with the authentication/session, request pipeline, resource policy, Prisma search, upload storage and security test evidence.
