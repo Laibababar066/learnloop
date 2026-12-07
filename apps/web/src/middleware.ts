@@ -46,6 +46,7 @@ export function middleware(request: NextRequest) {
     .join('; ');
 
   const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('Content-Security-Policy', cspDirectives);
   requestHeaders.set('x-nonce', nonce);
 
   const response = NextResponse.next({

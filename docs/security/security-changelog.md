@@ -1,5 +1,11 @@
 # Security Changelog
 
+## Student UI CSP Hydration Fix (2026-12-07)
+
+- **What changed**: Forwarded the nonce-bearing CSP header from web middleware to the Next.js request, in addition to the existing response header, so Next can attach the nonce to inline hydration scripts.
+- **Security impact**: Preserves strict `script-src` nonce enforcement; no unsafe-inline exception was added. This fixes client hydration being blocked by the CSP.
+- **Verification**: Before the fix, the live response showed a CSP nonce but 0 nonce attributes among 25 script tags (18 inline). The optimized web production build passed after the change. Live post-deploy browser verification is pending.
+
 ## Production UI Deployment Verification (2026-12-07)
 
 - **What changed**: Deployed the current LearnLoop app to the accessible Vercel project alias `learnlooop-psi.vercel.app`; the existing screenshot alias `learnlooop.vercel.app` remains bound to a different Vercel project outside the authorized team.

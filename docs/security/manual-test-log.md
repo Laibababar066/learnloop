@@ -1,5 +1,12 @@
 # Manual Security Test Log
 
+## Student UI Hydration Diagnosis (2026-12-07)
+
+- **Method**: Inspected the production response's CSP and rendered script tags after the student page flashed and became blank.
+- **Observed Result**: CSP contained a fresh nonce in `script-src`, but none of 25 script tags had a nonce; 18 were inline. Such scripts are rejected by the policy, preventing Next.js client hydration. The admin path rendered independently.
+- **Correction**: Middleware now forwards the nonce-bearing CSP as an internal request header so Next can emit matching script nonces. The same strict CSP remains on the response.
+- **Result**: Web production build passed. Waiting for push-triggered redeployment to verify nonce attributes and stable rendering at the live student route.
+
 ## Production UI Smoke Check (2026-12-07)
 
 - **Method**: Requested the production student route and admin route on the Ready deployment alias, then requested the URL shown in the user's browser screenshot.
