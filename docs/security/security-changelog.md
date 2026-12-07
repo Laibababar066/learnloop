@@ -1,5 +1,11 @@
 # Security Changelog
 
+## Vercel Production Compatibility (2026-12-07)
+
+- **What changed**: Set the web security middleware runtime to Next.js 15.5's Node.js runtime because Vercel Services rejects Edge Function output. Rotated `SESSION_SECRET` and `FILE_SIGNING_SECRET` and corrected `APP_ORIGIN` / `ADMIN_ORIGIN` in Vercel Production settings; secret values remain only in Vercel.
+- **Security impact**: The same CSP nonce and response security headers remain enforced by the middleware; production secret checks remain enabled. The admin and web still share one origin under `/admin`, so this does not restore SR-28 origin isolation.
+- **Verification**: Local optimized web build passed with temporary process-only secrets. No test suite was run for this urgent deployment attempt. Vercel redeployment after the Node-runtime change is pending.
+
 ## Vercel Typecheck Build Fix (2026-12-07)
 
 - **What changed**: Added the explicit `UserSessionSummary` type to the session-listing helper and API map callback. Added Prisma Client generation during install and app builds so deployment type generation does not depend on a pre-generated local client.

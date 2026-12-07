@@ -1,5 +1,12 @@
 # Manual Security Test Log
 
+## Vercel Production Retry (2026-12-07)
+
+- **Method**: Inspected Vercel logs; corrected production secrets and origins using the authenticated CLI; changed the middleware runtime to Node.js; ran the web production build locally.
+- **Observed Result**: Previous Vercel failure was due to weak/default `SESSION_SECRET`, then localhost `APP_ORIGIN`, followed by the platform rejecting Edge middleware in Services. Strong sensitive secrets and production origins are now set in Vercel; local optimized web build passes with Node middleware.
+- **Secret handling**: Values were generated locally and sent to Vercel through stdin; they were not printed, committed, or added to `.env`.
+- **Result**: Local build PASS; Vercel production result is pending the push-triggered redeployment. No test suite was run for this urgent deploy attempt.
+
 ## Deployment Build Regression (2026-12-07)
 
 - **Method**: Ran TypeScript checking, Prisma Client generation, both Next.js production builds, the full Vitest suite and ESLint after the Vercel `sessions` route reported an implicit-`any` failure.
