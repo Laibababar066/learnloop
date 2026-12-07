@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { prisma } from '../db/client';
 import { Role } from '@prisma/client';
+import type { Session } from '@prisma/client';
 import { logAuditEvent } from '../audit/chain';
 
 /**
@@ -205,7 +206,9 @@ export async function revokeAllUserSessions(userId: string): Promise<number> {
   return result.count;
 }
 
-export async function listUserSessions(userId: string) {
+export async function listUserSessions(
+  userId: string,
+): Promise<Array<Pick<Session, 'id' | 'userAgent' | 'ipAddress' | 'lastActiveAt' | 'createdAt'>>> {
   return prisma.session.findMany({
     where: { userId },
     select: {
