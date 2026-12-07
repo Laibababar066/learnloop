@@ -4,6 +4,7 @@
   "private": true,
   "packageManager": "pnpm@12.8.1",
   "scripts": {
+    "postinstall": "pnpm --filter @learnloop/core db:generate",
     "setup": "node scripts/setup.mjs",
     "dev": "pnpm --parallel --filter \"@learnloop/*\" dev",
     "dev:web": "pnpm --filter @learnloop/web dev",

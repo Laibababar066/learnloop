@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pipeline, withAuth } from '@learnloop/core/pipeline';
-import { listUserSessions } from '@learnloop/core/auth/session';
+import { listUserSessions, type UserSessionSummary } from '@learnloop/core/auth/session';
 import type { PipelineContext } from '@learnloop/core/pipeline';
 
 /**
@@ -12,7 +12,7 @@ export const GET = pipeline(withAuth)(async (req: NextRequest, ctx: PipelineCont
   const sessions = await listUserSessions(ctx.session!.userId);
 
   // Mark the current session
-  const sessionsWithCurrent = sessions.map((s) => ({
+  const sessionsWithCurrent = sessions.map((s: UserSessionSummary) => ({
     ...s,
     isCurrent: s.id === ctx.session!.sessionId,
   }));
